@@ -30,3 +30,6 @@ __pycache__/
 
 # Datos grandes o privados (descomentar si hace falta)
 # data/
+
+# Datos descargados aparte (demasiado grandes para GitHub)
+SPSafe/

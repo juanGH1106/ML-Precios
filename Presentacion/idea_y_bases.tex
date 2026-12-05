@@ -1,0 +1,386 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ============================================
+% APARIENCIA
+% ============================================
+\usetheme{default}
+\definecolor{azul}{RGB}{0,51,102}
+\definecolor{acento}{RGB}{200,80,30}
+\definecolor{gris}{RGB}{110,110,110}
+\setbeamercolor{frametitle}{bg=azul,fg=white}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{block title}{bg=azul,fg=white}
+\setbeamercolor{block body}{bg=azul!6}
+\setbeamertemplate{frametitle}{\vspace*{-0.2pt}\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.2ex,leftskip=1em]{frametitle}\usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\color{gris}\scriptsize\insertframenumber/\inserttotalframenumber\hspace*{1em}\vspace*{0.6em}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded]
+\setbeamersize{text margin left=1.2em,text margin right=1.2em}
+
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\newcommand{\nota}[1]{{\color{gris}\footnotesize #1}}
+\newcommand{\rol}[1]{{\color{acento}\textbf{#1}}}
+
+% ============================================
+% PORTADA
+% ============================================
+\title{¿Indicadores adelantados del crimen?}
+\subtitle{Mercado inmobiliario y delitos en São Paulo}
+\author{Juan de Mendonça \\
+        Azul Menduiña}
+\date{Noviembre 2026}
+
+\begin{document}
+
+% 1 ------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% 2 ------------------------------------------------
+\begin{frame}{La idea}
+  \begin{itemize}
+    \item Los precios y la actividad inmobiliaria reflejan expectativas sobre un barrio y dan señales
+    \item Si un barrio se deteriora, el mercado podría reaccionar antes de que suba el crimen registrado:
+      \begin{itemize}
+        \item caen los precios por m$^2$
+        \item cambia la cantidad de viviendas vendidas
+        \item cae el crédito hipotecario
+      \end{itemize}
+    \item São Paulo publica \textbf{todas las transacciones} pagadas de ITBI, con dirección, desde 2006
+  \end{itemize}
+  \vspace{0.8em}
+  \begin{block}{Objetivo}
+    Predecir la cantidad de \textbf{distintos tipos de delitos} por área de ponderação
+    con las \textbf{variaciones} del precio, de las viviendas vendidas y otras medidas del ITBI,
+    controlando por los cambios socioeconómicos de cada área entre los Censos 2010 y 2022.
+  \end{block}
+\end{frame}
+
+% 3 ------------------------------------------------
+\begin{frame}{Pregunta y enfoque}
+  \begin{center}
+    \large ¿Mejora la predicción del crimen futuro\\ al sumar señales del mercado inmobiliario?
+  \end{center}
+  \vspace{0.3em}
+  \[
+    \text{Delitos}^{k}_{a,\,t+h} \;=\; f\big(\,\underbrace{\Delta\text{ITBI}_{a,\,t}}_{\text{señal}},\;
+      \underbrace{\text{Delitos}^{k}_{a,\,t}}_{\text{inercia}},\;
+      \underbrace{\Delta X_a}_{\text{Censo 2022}-2010},\;
+      \underbrace{\Delta\text{ITBI}_{a,\,t}\times\Delta X_a}_{\text{interacciones}}\big) + \varepsilon_{a,\,t+h}
+  \]
+  \vspace{-0.3em}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Diseño}
+    \begin{itemize}
+      \item $k$: tipo de delito; $a$: área de ponderação
+      \item $t$: período 2006--2022; $h$: horizonte
+      \item Modelo con vs.\ sin variables ITBI
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Modelos}
+    \begin{itemize}
+      \item Base: MCO. Claude tiró regresión tipo Poisson ¿Es muy difícil?
+      \item Lasso / Ridge
+      \item Random Forest
+    \end{itemize}
+  \end{columns}
+  \vspace{0.5em}
+  \nota{Validación temporal: entrenar con el pasado y evaluar en períodos posteriores.}
+\end{frame}
+
+% 4 ------------------------------------------------
+\begin{frame}{Las tres bases y su rol}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Base} & \textbf{Rol} & \textbf{Fuente} & \textbf{Unidad} & \textbf{Disponible} \\
+    \midrule
+    SPSafe & \rol{Variable a predecir} & SSP/SP (USP) & Boletín policial & 2003--2022 \\
+    ITBI   & \rol{Indicador adelantado} & Prefeitura de SP & Transacción & 2006--2026 \\
+    Censo  & Control (variación) & IBGE & Área de ponderação & 2010 y 2022 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1.2em}
+  \begin{itemize}
+    \item \textbf{Período de análisis: 2006--2022}, lo más atrás que permiten ITBI y SPSafe juntas
+    \item \textbf{Unidad de análisis:} área de ponderação $\times$ período (332 áreas en la ciudad)
+    \item El ITBI y el crimen \textbf{varían en el tiempo}; los controles del Censo son una variación 2010$\to$2022 por área, sola y \textbf{en interacción} con el ITBI
+  \end{itemize}
+\end{frame}
+
+% 5 ------------------------------------------------
+\begin{frame}{SPSafe: variable a predecir}
+  \nota{Boletines de ocorrência de la SSP/SP estandarizados por la USP. 2003--2022 (usamos 2006--2022). 2022: $\approx$720 mil registros. 50 columnas.\\
+    Descarga: \href{https://zenodo.org/records/16739645}{\textcolor{acento}{\texttt{zenodo.org/records/16739645}}}}
+  \vspace{0.4em}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+    \textbf{Hecho}
+    \begin{itemize}
+      \item \texttt{NATUREZA\_APURADA}
+      \item \texttt{DATA}/\texttt{HORA\_OCORRENCIA}
+      \item \texttt{PERIODO\_OCORRENCIA}
+      \item \texttt{TIPO\_LOCAL}
+      \item \texttt{FLAGRANTE}, \texttt{FLAG\_VITIMA\_FATAL}
+    \end{itemize}
+    \textbf{Lugar}
+    \begin{itemize}
+      \item \texttt{LATITUDE}, \texttt{LONGITUDE}
+      \item \texttt{CIDADE}, \texttt{BAIRRO}, \texttt{LOGRADOURO}
+    \end{itemize}
+    \column{0.33\textwidth}
+    \textbf{Persona}
+    \begin{itemize}
+      \item \texttt{TIPO\_PESSOA}, \texttt{SEXO}, \texttt{IDADE}
+      \item \texttt{COR\_PELE}, \texttt{PROFISSAO}
+    \end{itemize}
+    \textbf{Objeto robado}
+    \begin{itemize}
+      \item Vehículo: placa, marca, modelo, año, tipo, color
+      \item Celular: marca, cantidad
+    \end{itemize}
+    \column{0.33\textwidth}
+    \textbf{Registro policial}
+    \begin{itemize}
+      \item \texttt{NUM\_BO}, \texttt{ANO\_BO}, \texttt{CODIGO\_BOLETIM}
+      \item Delegación, departamento y seccional
+      \item Fechas de emisión y comunicación
+      \item \texttt{BO\_AUTORIA}, \texttt{SOLUCAO}, \texttt{STATUS}
+    \end{itemize}
+  \end{columns}
+  \vspace{0.2em}
+  \small
+  \textbf{A predecir:} cantidad de delitos de cada tipo (hurtos, robos, \ldots) por área y período
+\end{frame}
+
+% 6 ------------------------------------------------
+\begin{frame}{ITBI: indicador adelantado}
+  \nota{Guías de ITBI pagadas, Prefeitura de São Paulo. Un archivo por año, 2006--2026 (2022: 163.903 guías, $\approx$90\% compra y venta). Se agrupan por mes de pago: usamos la fecha de transacción. 28 columnas.\\
+    Descarga: \href{https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501}{\textcolor{acento}{\texttt{prefeitura.sp.gov.br/web/fazenda/w/acesso\_a\_informacao/31501}}}}
+  \vspace{0.4em}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Variables de la base}
+    \begin{itemize}
+      \item \textbf{Inmueble:} SQL (catastro), área construida, área de terreno, testada, fracción ideal, uso, padrón y ACC (IPTU)
+      \item \textbf{Ubicación:} calle, número, complemento, barrio, CEP
+      \item \textbf{Transacción:} naturaleza, fecha, valor declarado, proporción transmitida
+      \item \textbf{Fiscal:} valor venal de referencia, base de cálculo
+      \item \textbf{Crédito:} tipo y valor financiado
+      \item \textbf{Registro:} cartório, matrícula, situación del SQL
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Indicadores (variaciones por área y período)}
+    \begin{itemize}
+      \item $\Delta$ precio mediano por m$^2$
+      \item $\Delta$ cantidad de viviendas vendidas
+      \item $\Delta$ brecha valor declarado / valor venal
+      \item $\Delta$ proporción financiada
+      \item $\Delta$ mezcla de usos (residencial vs.\ comercial)
+      \item $\Delta$ padrón constructivo de lo vendido
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% 7 ------------------------------------------------
+\begin{frame}{Censo 2010 y 2022 (IBGE): controles en variaciones}
+  \nota{Resultados generales de la muestra 2022: 34 tablas por área de ponderação (código y nombre del municipio y del área, e indicadores). Falta descargar la muestra 2010 por área.}
+  \vspace{0.4em}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Domicilios (1.1--1.8):} condición de ocupación, material de paredes, moradores por dormitorio, internet
+      \item \textbf{Educación (2.1--2.3):} asistencia escolar, nivel de instrucción, años de estudio
+      \item \textbf{Deficiencia (3.1--3.7):} por tipo de dificultad; autismo
+      \item \textbf{Religión (4.1)} y \textbf{fecundidad (5.1)}
+      \item \textbf{Migración (6.1):} tiempo de residencia en el municipio
+    \end{itemize}
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Trabajo (7.1--7.4):} fuerza de trabajo, posición, actividad, ocupación
+      \item \textbf{Rendimiento (8.1--8.3):} ingreso medio y mediano del trabajo, total y per cápita del hogar
+      \item \textbf{Traslados (9.1, 10.1--10.3):} lugar de estudio y de trabajo, tiempo y medio de transporte
+      \item \textbf{Nupcialidad (11.1)} y \textbf{familia (12.1)}
+    \end{itemize}
+  \end{columns}
+  \vspace{0.4em}
+  \small
+  \textbf{Controles:} $\Delta$ 2010$\to$2022 de ingreso, educación, hacinamiento, desocupación y tiempo de traslado\\
+  \nota{Solo sirven variables medidas igual en ambos censos. Pendiente: chequear si las áreas de ponderação son las mismas.}
+\end{frame}
+
+% 8 ------------------------------------------------
+\begin{frame}{Cómo se unen las bases}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=azul,rounded corners,fill=azul!6,minimum width=3.2cm,minimum height=0.9cm,align=center,font=\small},
+      main/.style={box,draw=acento,fill=acento!10},
+      arr/.style={-{Stealth},thick,azul}
+    ]
+    \node[box] (itbi) {ITBI 2006--2022\\\footnotesize geocodificar dirección};
+    \node[main,above=0.5cm of itbi] (sps) {SPSafe 2006--2022\\\footnotesize lat / long};
+    \node[box,below=0.5cm of itbi] (ctl) {Censo 2010 y 2022\\\footnotesize por área de ponderação};
+    \node[box,right=2.2cm of itbi,minimum height=2.2cm,minimum width=3.6cm,fill=white] (pan) {\textbf{Panel}\\área de ponderação\\$\times$ período};
+    \draw[arr] (sps.east) -- node[above,sloped,font=\scriptsize]{conteos $t+h$} (pan);
+    \draw[arr] (itbi) -- node[above,font=\scriptsize]{variaciones $t$} (pan);
+    \draw[arr] (ctl.east) -- node[below,sloped,font=\scriptsize]{$\Delta X_a$} (pan);
+  \end{tikzpicture}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Cada delito y cada transacción se asignan al área que los contiene
+    \item Censo: diferencia 2022 $-$ 2010 de cada variable, por área
+  \end{itemize}
+\end{frame}
+
+
+% M1 -----------------------------------------------
+\begin{frame}{Modelo (1): supuestos}
+  \small
+  \begin{itemize}
+    \item Área $a$, dos períodos. Crimen futuro: \quad $C_{a,t+1} = \bar C_a + x_a$
+      \begin{itemize}
+        \item $\bar C_a$: expectativa pública \quad $x_a$: sorpresa
+      \end{itemize}
+    \item \textbf{Valor de quedarse con la casa:} \quad $V = v_a - \kappa\, \mathbb{E}[\,C_{a,t+1} \mid \text{información}\,]$
+    \item \textbf{Información privada:} una fracción $\mu$ de los propietarios conoce $x_a$
+      \begin{itemize}
+        \item Informados: $V_i = v_a - \kappa(\bar C_a + x_a)$
+        \item Compradores y no informados: $V^m_a = v_a - \kappa \bar C_a$
+      \end{itemize}
+    \item \textbf{Iliquidez:} con precio pedido $p$, la probabilidad de vender es
+      \[ q(p) = \gamma - \beta\,(p - V^m_a), \qquad \beta>0 \]
+      \nota{$\gamma$: demanda (cantidad de compradores). Cuanto más caro respecto al valor de mercado, menos probable vender.}
+    \item \textbf{Contagio espacial:} los compradores valúan con las ventas cercanas
+      \[ V^m_{j,t+1} = V^m_{j,t} + \lambda \textstyle\sum_{i\,\in\,\text{ventas}} e^{-\delta d_{ij}}\,(p_i - \hat p_i) \]
+  \end{itemize}
+\end{frame}
+
+% M2 -----------------------------------------------
+\begin{frame}{Modelo (2): decisión de venta}
+  \small
+  El propietario elige el precio pedido:
+  \[ \max_p \; q(p)\,p + \big[1-q(p)\big]\,V_i
+     \quad\Rightarrow\quad
+     p^* = \frac{V_i + V^m_a}{2} + \frac{\gamma}{2\beta},
+     \qquad
+     q^* = \frac{\gamma}{2} + \frac{\beta}{2}\,(V^m_a - V_i) \]
+  Un informado con mala noticia ($x_a>0$) tiene $V^m_a - V_i = \kappa x_a$: \textbf{baja el precio y vende más}.
+  \vspace{0.6em}
+
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Shock} & \textbf{Precio} & \textbf{Rotación} \\
+    \midrule
+    Más compradores ($\gamma\uparrow$) & $\uparrow$ & $\uparrow$ \\
+    Mala noticia pública ($\bar C_a\uparrow$) & $\downarrow$ & $=$ \\
+    \textcolor{acento}{Mala noticia privada ($x_a\uparrow$)} & \textcolor{acento}{$\downarrow$} & \textcolor{acento}{$\uparrow$} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+
+  \begin{block}{}
+    Solo la información privada mueve precio y rotación en \textbf{sentidos opuestos}.
+  \end{block}
+\end{frame}
+
+% M3 -----------------------------------------------
+\begin{frame}{Modelo (3): agregación y predicción}
+  \small
+  Con una fracción $\mu$ de informados, el área tiene:
+  \[ Q_a = \frac{\gamma}{2} + \frac{\mu\beta\kappa}{2}\,x_a
+     \qquad\qquad
+     P_a - V^m_a = \frac{\gamma}{2\beta} - \frac{\mu\kappa}{2}\,x_a \]
+  \nota{$Q_a$: rotación (ventas / viviendas). $P_a$: precio promedio pedido; con precios de transacción el signo es el mismo.}
+  \vspace{0.6em}
+  \begin{block}{Proposición}
+    \[ \mathbb{E}\big[C_{a,t+1}\big] \;=\; \bar C_a \;+\; \frac{Q_a - \beta\,(P_a - V^m_a)}{\mu\beta\kappa} \]
+  \end{block}
+  \begin{itemize}
+    \item La demanda $\gamma$ se cancela: lo que anticipa el crimen es \textbf{rotación alta con precio bajo} respecto al valor de referencia
+    \item Si hay ventas por otros motivos (mudanzas, herencias), la señal es más precisa cuanto mayor es $\mu$
+    \item Por el contagio, el descuento llega a los vecinos y \textbf{cruza los límites del área}
+  \end{itemize}
+\end{frame}
+
+% M4 -----------------------------------------------
+\begin{frame}{Modelo (4): retroalimentación}
+  \small
+  El mercado también puede \textbf{afectar} el crimen:
+  \[ C_{a,t+1} = \bar C_a + \underbrace{\theta_a}_{\text{shock}}
+     + \underbrace{\varphi_R\,\Big(Q_a - \tfrac{\gamma}{2}\Big)}_{\text{rotación}}
+     - \underbrace{\varphi_W\,\Delta R_a}_{\text{riqueza}},
+     \qquad \Delta R_a = -\,\omega\,\mu\kappa\, x_a \]
+  \begin{itemize}
+    \item $\varphi_R$: casas vacías y vecinos nuevos $\Rightarrow$ menos vigilancia informal \hfill \nota{rápido}
+    \item $\varphi_W$: cae la riqueza del barrio (vía contagio) $\Rightarrow$ menos seguridad privada \hfill \nota{lento}
+  \end{itemize}
+  Si los informados anticipan la retroalimentación:
+  \[ x_a = \frac{\theta_a}{1-m}, \qquad m = \mu\kappa\Big(\frac{\beta\varphi_R}{2} + \omega\varphi_W\Big) \]
+  \begin{itemize}
+    \item $0<m<1$: el mercado \textbf{amplifica} el shock (multiplicador $1/(1-m) > 1$)
+    \item $m$ cerca de 1: con no linealidades, posibles \textbf{equilibrios múltiples} (profecía autocumplida)
+    \item Con $\varphi_R=\varphi_W=0$ el ITBI solo anticipa; con $\varphi>0$ además contribuye
+  \end{itemize}
+\end{frame}
+
+% M5 -----------------------------------------------
+\begin{frame}{Del modelo a la estimación}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+    \toprule
+    \textbf{Predicción} & \textbf{Variable} & \textbf{Signo esperado} \\
+    \midrule
+    Rotación anticipa crimen & $\Delta Q_{a,t}$: ventas / domicilios (Censo, tabla 1.1) & $+$ \\
+    Precio relativo anticipa crimen & $\Delta(P - V^m)_{a,t}$: brecha declarado / venal, o precio vs.\ período anterior & $-$ \\
+    Combinación de la proposición & $\Delta Q_{a,t} - \beta\,\Delta(P - V^m)_{a,t}$ (la demanda se cancela) & $+$ \\
+    Contagio espacial & Variaciones del ITBI en áreas vecinas & mismo signo, menor \\
+    Más informados, señal más fuerte & ITBI $\times$ tiempo de residencia (Censo, tabla 6.1, como proxy) & mayor efecto \\
+    Canal rotación & $\Delta Q$ sobre robo a viviendas & $+$, horizonte corto \\
+    Canal riqueza & ITBI $\times$ ingreso ($\Delta X_a$) & $+$, horizonte largo \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+
+  \raggedright
+  \small
+  Las interacciones con el Censo dejan de ser ad hoc: \textbf{salen del modelo}.
+\end{frame}
+
+% 10 -----------------------------------------------
+\begin{frame}{Preguntas}
+  \begin{enumerate}
+    \item \textbf{¿Qué nivel temporal conviene: día, semana, mes o trimestre?}
+      \begin{itemize}
+        \item Más fino: más observaciones, pero muchos ceros y variaciones de precio ruidosas
+        \item Más grueso: señales más estables, pero menos períodos para validar
+        \item \nota{Referencia: en 2022 hubo $\approx$41 transacciones de ITBI por área y mes en promedio.}
+      \end{itemize}
+    \vspace{0.8em}
+    \item \textbf{¿Eliminamos las observaciones de la pandemia (2020--2021)?}
+      \begin{itemize}
+        \item Alternativas: eliminarlas, marcarlas con una variable indicadora o dejarlas
+        \item Afectan tanto al crimen como al mercado inmobiliario
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\end{document}
