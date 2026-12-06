@@ -1,0 +1,113 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ============================================
+% APARIENCIA
+% ============================================
+\usetheme{default}
+\definecolor{azul}{RGB}{0,51,102}
+\definecolor{acento}{RGB}{200,80,30}
+\definecolor{gris}{RGB}{110,110,110}
+\setbeamercolor{frametitle}{bg=azul,fg=white}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{block title}{bg=azul,fg=white}
+\setbeamercolor{block body}{bg=azul!6}
+\setbeamertemplate{frametitle}{\vspace*{-0.2pt}\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.2ex,leftskip=1em]{frametitle}\usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\color{gris}\scriptsize\insertframenumber/\inserttotalframenumber\hspace*{1em}\vspace*{0.6em}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded]
+\setbeamersize{text margin left=1.2em,text margin right=1.2em}
+
+% ============================================
+% PAQUETES
+% ============================================
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% Comandos propios
+\newcommand{\nota}[1]{{\color{gris}\footnotesize #1}}      % texto chico en gris
+\newcommand{\resaltar}[1]{{\color{acento}\textbf{#1}}}     % texto en naranja y negrita
+\newcommand{\referencia}[1]{\par\hangindent=1.5em\hangafter=1 #1}  % entrada de bibliografía con sangría francesa
+
+% ============================================
+% PORTADA
+% ============================================
+\title{¿Indicadores adelantados del crimen?}
+\subtitle{Mercado inmobiliario y delitos en São Paulo}
+\author{Juan de Mendonça \\
+        Azul Menduiña}
+\date{Diciembre 2026}
+
+\begin{document}
+
+% Portada --------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% Diapositiva modelo: copiar y pegar para agregar más --
+\begin{frame}{Framework}
+  \begin{itemize}
+    \item La delincuencia tiene grandes impactos en el crecimiento de los barrios, la segregación racial y el valor de la vivienda (Morenoff y Sampson, 1997; Pope y Pope, 2012; Twinam, 2017). 
+    \item Sampson et al. (1997): la concentración de la pobreza y la inestabilidad residencial correlacionan con crimenes violentos por falta de \textit{eficacia colectiva} (falta de cohesión y control social informal). $\rightarrow$ ¿Aumento de rotación puedeaumentar el crimen?
+    \item Jacobs (1961): La forma urbana puede moldear el tránsito peatonal y el tejido social de los barrios $\rightarrow$ ¿Puede contribuir al control de la delincuencia?
+    \begin{itemize}
+        \item Por ejemplo: los parques poco frecuentados y peligrosos terminan extendiendo sus peligros a zonas aledañas, de modo que las calles situadas junto a dichos parques terminan siendo consideradas también lugares peligrosos.\footnote{De hecho, Albouy et al. (2020) muestran que hay complementariedades entre los parques y la seguridad. Los parques peligrosos, en vez de aumentar el precio de las viviendas, lo bajan.}
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Framework (cont.)}
+  \begin{itemize}
+    \item Twinam (2017): While popular in practice, these ideas surrounding the relationship between land use and crime have received insufficient empirical scrutiny $\rightarrow$ Se refiere a evidencia causal, pero tenemos margen a explotar.
+    \begin{itemize}
+        \item Ellen et al. (2013): La tasa de de vacancia genera un aumento generalizado del crimen en el barrio.
+    \end{itemize}
+    \item Curci y Masera (2025): el crimen violento expulsa población del centro de las ciudades hacia los suburbios. 
+    \begin{itemize}
+        \item Ellos tienen que sacarse de encima el canal que nosotros buscamos: la salida de población empobrece el centro y eso aumenta el crimen (Jargowsky y Park, 2009).
+    \end{itemize} 
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivación}
+ Pedirle a Claude el índice Ellison–Glaeser de concentracion de crimenes por barrios o alguna pavada asi.
+
+ Mapa de calor del crimen y de la cantidad de ventas
+\end{frame}
+
+% Referencias ----------------------------------------
+\begin{frame}{Referencias}
+  \footnotesize
+  \setlength{\parskip}{0.45em}
+
+  \referencia{Albouy, D., Christensen, P. y Sarmiento-Barbieri, I. (2020). Unlocking amenities: Estimating public good complementarity. \textit{Journal of Public Economics}, 182, 104110.}
+
+  \referencia{Curci, F. y Masera, F. (2025). Flight from urban blight: Lead poisoning, crime, and suburbanization. \textit{Review of Economics and Statistics}, 107(3), 621--638.}
+
+  \referencia{Ellen, I. G., Lacoe, J. y Sharygin, C. A. (2013). Do foreclosures cause crime? \textit{Journal of Urban Economics}, 74, 59--70.}
+
+  \referencia{Jacobs, J. (1961). \textit{The Death and Life of Great American Cities}. Random House.}
+
+  \referencia{Jargowsky, P. A. y Park, Y. (2009). Cause or consequence? Suburbanization and crime in U.S. metropolitan areas. \textit{Crime \& Delinquency}, 55(1), 28--50.}
+
+  \referencia{Morenoff, J.D., Sampson, R.J., 1997. Violent crime and the spatial dynamics of neigh- borhood transition: Chicago, 1970–1990. \textit{Social Forces} 76 (1), 31–64.}
+
+  \referencia{O'Flaherty, B. y Sethi, R. (2015). Urban crime. En G. Duranton, J. V. Henderson y W. C. Strange (eds.), \textit{Handbook of Regional and Urban Economics}, vol. 5B, 1519--1621. Elsevier.}
+
+  \referencia{Pope, D.G., Pope, J.C., 2012. Crime and property values: evidence from the 1990s crime drop. \textit{Reg. Sci. Urban Econ.} 42 (1), 177–188.}
+
+  \referencia{Sampson, R. J., Raudenbush, S. W. y Earls, F. (1997). Neighborhoods and violent crime: A multilevel study of collective efficacy. \textit{Science}, 277(5328), 918--924.}
+
+  \referencia{Twinam, T. (2017). Danger zone: Land use and the geography of neighborhood crime. \textit{Journal of Urban Economics}, 100, 104--119.}
+
+\end{frame}
+
+\end{document}
