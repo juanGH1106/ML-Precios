@@ -1,5 +1,7 @@
-# macOS
+# macOS / Windows
 .DS_Store
+Thumbs.db
+desktop.ini
 
 # LaTeX
 *.aux
@@ -28,8 +30,22 @@ __pycache__/
 *.pyc
 .venv/
 
-# Datos grandes o privados (descomentar si hace falta)
-# data/
+# --- Datos -------------------------------------------------------------------
+# Lo grande no va a git (GitHub rechaza archivos de más de 100 MB).
+# Los crudos se bajan aparte (ver data/raw/README.md); lo procesado se regenera con codes/.
 
-# Datos descargados aparte (demasiado grandes para GitHub)
-SPSafe/
+# Crudos grandes
+data/raw/SPSafe/
+data/raw/GeoSampa/
+# ITBI: el Excel de 2022 ya estaba en el repo y sigue; los demás años se bajan aparte
+data/raw/ITBI/*
+!data/raw/ITBI/GUIAS_DE_ITBI_PAGAS_12-2022.xlsx
+
+# Intermedios (se pueden borrar)
+data/interim/
+
+# Procesados grandes (sí van: grilla, panel final, variables de GeoSampa, CSV de control)
+data/processed/iptu/*.parquet
+data/processed/crimen_sp_geo.parquet
+data/processed/crimen_sin_coordenadas.parquet
+data/processed/itbi_ventas.parquet

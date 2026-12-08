@@ -1,0 +1,5 @@
+nivel,celda_periodos,ventas_promedio_por_celda_periodo,%_con_cero_ventas,%_con_5_o_mas,%_con_10_o_mas,mediana_ventas_si_hay
+mes,5623488,0.21,89.9,0.8,0.2,1.0
+trimestre,1874496,0.64,80.9,3.6,1.2,2.0
+semestre,937248,1.28,73.7,7.0,3.3,2.0
+anio,468624,2.56,66.2,11.9,6.6,3.0

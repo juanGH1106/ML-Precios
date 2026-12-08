@@ -1,0 +1,504 @@
+natureza_apurada,delito_grupo,delito_objeto,furto_roubo_calificado,ato_infracional,violento,es_delito,n_en_base_principal
+FURTO (ART. 155) - VEICULO,furto,VEICULO,False,False,False,True,471286.0
+ROUBO (ART. 157) - TRANSEUNTE,roubo,TRANSEUNTE,False,False,True,True,421253.0
+FURTO (ART. 155) - OUTROS,furto,OUTROS,False,False,False,True,347094.0
+ROUBO (ART. 157) - VEICULO,roubo,VEICULO,False,False,True,True,263406.0
+ROUBO (ART. 157) - OUTROS,roubo,OUTROS,False,False,True,True,223806.0
+FURTO (ART. 155) - TRANSEUNTE,furto,TRANSEUNTE,False,False,False,True,119073.0
+ROUBO (ART. 157) - INTERIOR DE VEICULO,roubo,INTERIOR DE VEICULO,False,False,True,True,68613.0
+FURTO (ART. 155) - INTERIOR TRANSPORTE COLETIVO,furto,INTERIOR TRANSPORTE COLETIVO,False,False,False,True,66381.0
+LOCALIZACAO/APREENSAO E ENTREGA DE VEICULO,no_delictivo,,False,False,False,False,58929.0
+MORTE SUSPEITA,morte_suspeita,,False,False,False,False,49586.0
+FURTO (ART. 155) - INTERIOR ESTABELECIMENTO,furto,INTERIOR ESTABELECIMENTO,False,False,False,True,42164.0
+FURTO (ART. 155) - INTERIOR DE VEICULO,furto,INTERIOR DE VEICULO,False,False,False,True,34393.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR DE VEICULO",furto,INTERIOR DE VEICULO,True,False,False,True,30900.0
+ROUBO (ART. 157) - CARGA,roubo,CARGA,False,False,True,True,17852.0
+ROUBO (ART. 157) - ESTABELECIMENTO COMERCIAL,roubo,ESTABELECIMENTO COMERCIAL,False,False,True,True,15910.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - VEICULO",furto,VEICULO,True,False,False,True,12834.0
+ROUBO (ART. 157) - INTERIOR ESTABELECIMENTO,roubo,INTERIOR ESTABELECIMENTO,False,False,True,True,12404.0
+ROUBO (ART. 157) - INTERIOR TRANSPORTE COLETIVO,roubo,INTERIOR TRANSPORTE COLETIVO,False,False,True,True,10224.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - TRANSEUNTE",furto,TRANSEUNTE,True,False,False,True,9060.0
+FURTO (ART. 155) - ESTABELECIMENTO COMERCIAL,furto,ESTABELECIMENTO COMERCIAL,False,False,False,True,7077.0
+LOCALIZACAO/APREENSAO DE VEICULO,no_delictivo,,False,False,False,False,5907.0
+A.I.-ROUBO (ART. 157) - VEICULO,roubo,VEICULO,False,True,True,True,5110.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - OUTROS",furto,OUTROS,True,False,False,True,4976.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR TRANSPORTE COLETIVO",furto,INTERIOR TRANSPORTE COLETIVO,True,False,False,True,4015.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR ESTABELECIMENTO",furto,INTERIOR ESTABELECIMENTO,True,False,False,True,3839.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO COMERCIAL",furto,ESTABELECIMENTO COMERCIAL,True,False,False,True,3798.0
+ATO INFRACIONAL,otros_delitos,,False,False,False,True,3562.0
+LOCALIZACAO/APREENSAO DE OBJETO,no_delictivo,,False,False,False,False,3053.0
+ENTREGA DE VEICULO LOCALIZADO/APREENDIDO,no_delictivo,,False,False,False,False,3032.0
+HOMICIDIO DOLOSO,homicidio_doloso,,False,False,True,True,2944.0
+RECEPTACAO (ART. 180) - VEICULO,receptacao,VEICULO,False,False,False,True,2831.0
+ESTELIONATO (ART. 171),estelionato_fraude,,False,False,False,True,2684.0
+LESAO CORPORAL (ART. 129),lesao_corporal,,False,False,True,True,2512.0
+FURTO (ART. 155) - ESTABELECIMENTO-OUTROS,furto,ESTABELECIMENTO-OUTROS,False,False,False,True,2371.0
+CAPUT CORROMPER OU FACILITAR A CORRUPCAO DE MENOR DE 18 ANOS (244B),otros_delitos,,False,False,False,True,2211.0
+ROUBO (ART. 157) - ESTABELECIMENTO-OUTROS,roubo,ESTABELECIMENTO-OUTROS,False,False,True,True,2010.0
+LOCALIZACAO/APREENSAO E ENTREGA DE OBJETO,no_delictivo,,False,False,False,False,1888.0
+ROUBO (ART. 157) - APLICATIVO DE MOBILIDADE URBANA,roubo,APLICATIVO DE MOBILIDADE URBANA,False,False,True,True,1689.0
+ROUBO (ART. 157) - RESIDENCIA,roubo,RESIDENCIA,False,False,True,True,1511.0
+A.I.-ROUBO (ART. 157) - TRANSEUNTE,roubo,TRANSEUNTE,False,True,True,True,1371.0
+ASSOCIACAO CRIMINOSA (ART. 288),otros_delitos,,False,False,False,True,1353.0
+FURTO (ART. 155) - COLETIVO,furto,COLETIVO,False,False,False,True,1314.0
+EXTORSAO (ART. 158),extorsao_sequestro,SIN ESPECIFICAR,False,False,True,True,1296.0
+RESISTENCIA (ART. 329),otros_delitos,,False,False,False,True,1282.0
+OUTROS NAO CRIMINAL,no_delictivo,,False,False,False,False,1265.0
+ROUBO (ART. 157) - COLETIVO,roubo,COLETIVO,False,False,True,True,1068.0
+A.I.-FURTO (ART. 155) - VEICULO,furto,VEICULO,False,True,False,True,1063.0
+CAPTURA DE PROCURADO,no_delictivo,,False,False,False,False,1032.0
+COLISAO,transito,,False,False,False,True,1004.0
+FURTO (ART. 155) - RESIDENCIA,furto,RESIDENCIA,False,False,False,True,996.0
+FURTO (ART. 155) - ESTABELECIMENTO ENSINO,furto,ESTABELECIMENTO ENSINO,False,False,False,True,986.0
+ROUBO (ART. 157) - SAIDINHA DE BANCO,roubo,SAIDINHA DE BANCO,False,False,True,True,923.0
+A.I.-RECEPTACAO (ART. 180) - VEICULO,receptacao,VEICULO,False,True,False,True,839.0
+HOMICIDIO SIMPLES (ART. 121),homicidio_doloso,,False,False,True,True,831.0
+DANO (ART. 163),dano,,False,False,False,True,700.0
+APREENSAO DE ADOLESCENTE,no_delictivo,,False,False,False,False,681.0
+LESAO CORPORAL CULPOSA NA DIRECAO DE VEICULO AUTOMOTOR (ART. 303),transito,,False,False,False,True,658.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO-OUTROS",furto,ESTABELECIMENTO-OUTROS,True,False,False,True,657.0
+ADULTERACAO DE SINAL IDENTIFICADOR DE VEICULO AUTOMOTOR (ART. 311),otros_delitos,,False,False,False,True,655.0
+AMEACA (ART. 147),ameaca_constrangimento,,False,False,False,True,591.0
+DISPARO DE ARMA DE FOGO (ART. 15),armas,,False,False,False,True,579.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - VEICULO",furto,VEICULO,True,True,False,True,565.0
+CHOQUE,transito,,False,False,False,True,551.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - RESIDENCIA",furto,RESIDENCIA,True,False,False,True,513.0
+DIRIGIR SEM PERMISSAO OU HABILITACAO (ART. 309),transito,,False,False,False,True,505.0
+RECEPTACAO (ART. 180) - OUTROS,receptacao,OUTROS,False,False,False,True,499.0
+FURTO (ART. 155) - CARGA,furto,CARGA,False,False,False,True,470.0
+EXTORSAO (ART. 158) - PESSOA,extorsao_sequestro,PESSOA,False,False,True,True,437.0
+POSSE OU PORTE ILEGAL DE ARMA DE FOGO DE USO RESTRITO (ART. 16),armas,,False,False,False,True,398.0
+ENCONTRO DE PESSOA,no_delictivo,,False,False,False,False,369.0
+ROUBO (ART. 157) - ESTABELECIMENTO BANCARIO,roubo,ESTABELECIMENTO BANCARIO,False,False,True,True,332.0
+VIOLENCIA DOMESTICA,lesao_corporal,,False,False,True,True,329.0
+FURTO (ART. 155) - APLICATIVO DE MOBILIDADE URBANA,furto,APLICATIVO DE MOBILIDADE URBANA,False,False,False,True,290.0
+SEQÜESTRO E CARCERE PRIVADO (ART. 148),extorsao_sequestro,SIN ESPECIFICAR,False,False,True,True,280.0
+A.I.-ROUBO (ART. 157) - INTERIOR DE VEICULO,roubo,INTERIOR DE VEICULO,False,True,True,True,265.0
+FURTO (ART. 155) - ESTABELECIMENTO BANCARIO,furto,ESTABELECIMENTO BANCARIO,False,False,False,True,261.0
+DESOBEDIENCIA (ART. 330),otros_delitos,,False,False,False,True,253.0
+ROUBO (ART. 157) - ESTABELECIMENTO ENSINO,roubo,ESTABELECIMENTO ENSINO,False,False,True,True,247.0
+A.I.-FURTO (ART. 155) - TRANSEUNTE,furto,TRANSEUNTE,False,True,False,True,241.0
+LATROCINIO,latrocinio,,False,False,True,True,234.0
+INJURIA (ART. 140),otros_delitos,,False,False,False,True,225.0
+A.I.-DIRIGIR SEM PERMISSAO OU HABILITACAO (ART. 309),transito,,False,True,False,True,220.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO ENSINO",furto,ESTABELECIMENTO ENSINO,True,False,False,True,217.0
+A.I.-ROUBO (ART. 157) - OUTROS,roubo,OUTROS,False,True,True,True,214.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - COLETIVO",furto,COLETIVO,True,False,False,True,207.0
+ENTREGA DE OBJETO LOCALIZADO/APREENDIDO,no_delictivo,,False,False,False,False,204.0
+EXTORSAO MEDIANTE SEQÜESTRO (ART. 159),extorsao_sequestro,SIN ESPECIFICAR,False,False,True,True,188.0
+PORTE ILEGAL DE ARMA DE FOGO DE USO PERMITIDO (ART. 14),armas,,False,False,False,True,183.0
+"INCENDIO (ART. 250, CAPUT)",dano,,False,False,False,True,181.0
+FUGA DE LOCAL DE ACIDENTE (ART. 305),transito,,False,False,False,True,175.0
+FURTO (ART. 155) - CONDOMINIO COMERCIAL,furto,CONDOMINIO COMERCIAL,False,False,False,True,162.0
+FALSA IDENTIDADE (ART. 307),estelionato_fraude,,False,False,False,True,162.0
+A.I.-ROUBO (ART. 157) - ESTABELECIMENTO COMERCIAL,roubo,ESTABELECIMENTO COMERCIAL,False,True,True,True,153.0
+A.I.-QUADRILHA OU BANDO (ART. 288),otros_delitos,,False,True,False,True,143.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - TRANSEUNTE",furto,TRANSEUNTE,True,True,False,True,139.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR DE VEICULO",furto,INTERIOR DE VEICULO,True,True,False,True,137.0
+ROUBO (ART. 157) - CONDOMINIO COMERCIAL,roubo,CONDOMINIO COMERCIAL,False,False,True,True,129.0
+EMBRIAGUEZ AO VOLANTE (ART. 306),transito,,False,False,False,True,129.0
+COMUNICACAO FALSA DE CRIME OU CONTRAVENCAO (ART. 340),estelionato_fraude,,False,False,False,True,125.0
+"HOMICIDIO QUALIFICADO (ART. 121, §2O.)",homicidio_doloso,,True,False,True,True,112.0
+PERDA/EXTRAVIO,no_delictivo,,False,False,False,False,105.0
+RECEPTACAO (ART. 180) - CARGA,receptacao,CARGA,False,False,False,True,102.0
+INVASAO DE DISPOSITIVO INFORMATICO,estelionato_fraude,,False,False,False,True,100.0
+"DROGAS PARA CONSUMO PESSOAL SEM AUTORIZACAO OU EM DESACORDO (ART.28,CAPUT)",drogas,,False,False,False,True,97.0
+A.I.-RECEPTACAO (ART. 180) - OUTROS,receptacao,OUTROS,False,True,False,True,93.0
+A.I.-FURTO (ART. 155) - OUTROS,furto,OUTROS,False,True,False,True,92.0
+USO DE DOCUMENTO FALSO (ART. 304),estelionato_fraude,,False,False,False,True,89.0
+"DROGAS SEM AUTORIZACAO OU EM DESACORDO (ART.33, CAPUT)",drogas,,False,False,False,True,89.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO BANCARIO",furto,ESTABELECIMENTO BANCARIO,True,False,False,True,88.0
+A.I.-ROUBO (ART. 157) - CARGA,roubo,CARGA,False,True,True,True,85.0
+"RECEPTACAO QUALIFICADA (ART. 180, §1O.) - VEICULO",receptacao,VEICULO,False,False,False,True,85.0
+CORRUPCAO ATIVA (ART. 333),otros_delitos,,False,False,False,True,84.0
+LESAO CORPORAL (ART 129 § 9º),lesao_corporal,,False,False,True,True,84.0
+ABALROAMENTO,transito,,False,False,False,True,82.0
+"LEGITIMA DEFESA (ART. 23, II)",no_delictivo,,False,False,False,False,81.0
+"ESTADO DE NECESSIDADE (ART. 23, I)",no_delictivo,,False,False,False,False,78.0
+ATROPELAMENTO,transito,,False,False,False,True,75.0
+FURTO DE COISA COMUM (ART. 156) - VEICULO,furto,VEICULO,False,False,False,True,73.0
+A.I.-ADULTERACAO DE SINAL IDENTIFICADOR DE VEICULO AUTOMOTOR (ART. 311),otros_delitos,,False,True,False,True,72.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - APLICATIVO DE MOBILIDADE URBANA",furto,APLICATIVO DE MOBILIDADE URBANA,True,False,False,True,70.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - CONDOMINIO COMERCIAL",furto,CONDOMINIO COMERCIAL,True,False,False,True,67.0
+A.I.-FURTO (ART. 155) - INTERIOR DE VEICULO,furto,INTERIOR DE VEICULO,False,True,False,True,65.0
+EXTORSAO MEDIANTE SEQÜESTRO (ART. 159) - PESSOA,extorsao_sequestro,PESSOA,False,False,True,True,65.0
+"DANO QUALIFICADO (ART.163,PAR.UNICO, III)",dano,,True,False,False,True,64.0
+A.I.-DESOBEDIENCIA (ART. 330),otros_delitos,,False,True,False,True,64.0
+DELITOS DE INFORMATICA,estelionato_fraude,,False,False,False,True,62.0
+CAPOTAMENTO,transito,,False,False,False,True,61.0
+ROUBO (ART. 157) - VEICULO COMPARTILHADO,roubo,VEICULO COMPARTILHADO,False,False,True,True,61.0
+DESAPARECIMENTO DE PESSOA,no_delictivo,,False,False,False,False,60.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - CARGA",furto,CARGA,True,False,False,True,60.0
+DESACATO (ART. 331),otros_delitos,,False,False,False,True,57.0
+TRAFEGAR EM VELOCIDADE INCOMPATIVEL (ART. 311),transito,,False,False,False,True,51.0
+A.I.-LESAO CORPORAL CULPOSA NA DIRECAO DE VEICULO AUTOMOTOR (ART. 303),transito,,False,True,False,True,51.0
+HOMICIDIO CULPOSO NA DIRECAO DE VEICULO AUTOMOTOR (ART. 302),transito,,False,False,False,True,49.0
+VIAS DE FATO (ART. 21),lesao_corporal,,False,False,True,True,47.0
+CALUNIA (ART. 138),otros_delitos,,False,False,False,True,46.0
+A.I.-ROUBO (ART. 157) - RESIDENCIA,roubo,RESIDENCIA,False,True,True,True,46.0
+A.I.-ROUBO (ART. 157) - INTERIOR ESTABELECIMENTO,roubo,INTERIOR ESTABELECIMENTO,False,True,True,True,45.0
+ROUBO (ART. 157) - CAIXA ELETRONICO,roubo,CAIXA ELETRONICO,False,False,True,True,45.0
+FURTO (ART. 155) - SAIDINHA DE BANCO,furto,SAIDINHA DE BANCO,False,False,False,True,44.0
+A.I.-POSSE OU PORTE ILEGAL DE ARMA DE FOGO DE USO RESTRITO (ART. 16),armas,,False,True,False,True,42.0
+CONSTRANGIMENTO ILEGAL (ART. 146),ameaca_constrangimento,,False,False,False,True,41.0
+A.I.-LESAO CORPORAL (ART. 129),lesao_corporal,,False,True,True,True,40.0
+A.I.-FURTO (ART. 155) - INTERIOR ESTABELECIMENTO,furto,INTERIOR ESTABELECIMENTO,False,True,False,True,40.0
+A.I.-HOMICIDIO SIMPLES (ART. 121),homicidio_doloso,,False,True,True,True,39.0
+A.I.-ROUBO (ART. 157),roubo,SIN ESPECIFICAR,False,True,True,True,39.0
+DISPARO DE ARMA DE FOGO (ART. 28),armas,,False,False,False,True,37.0
+FURTO (ART. 155) - CONDOMINIO RESIDENCIAL,furto,CONDOMINIO RESIDENCIAL,False,False,False,True,35.0
+PERMITIR DIRECAO DE VEICULO AUTOMOTOR A PESSOA NAO HABILITADA (ART. 310),transito,,False,False,False,True,35.0
+APROPRIACAO INDEBITA (ART. 168),estelionato_fraude,,False,False,False,True,35.0
+A.I.-EXTORSAO (ART. 158),extorsao_sequestro,SIN ESPECIFICAR,False,True,True,True,35.0
+"ART 2º - PROMOVER, CONSTITUIR, FINANCIAR OU INTEGRAR ORGANIZACAO CRIMINOSA",otros_delitos,,False,False,False,True,35.0
+ROUBO (ART. 157) - CONDOMINIO RESIDENCIAL,roubo,CONDOMINIO RESIDENCIAL,False,False,True,True,34.0
+POSSE IRREGULAR DE ARMA DE FOGO DE USO PERMITIDO (ART.12),armas,,False,False,False,True,34.0
+AUTO LESAO,no_delictivo,,False,False,False,False,33.0
+"LESAO CORPORAL DE NATUREZA GRAVE (ART. 129, §1O.)",lesao_corporal,,False,False,True,True,33.0
+OMISSAO DE SOCORRO (ART. 304),transito,,False,False,False,True,32.0
+EXERCICIO ARBITRARIO DAS PROPRIAS RAZOES (ART. 345),otros_delitos,,False,False,False,True,31.0
+IMPORTUNACAO OFENSIVA AO PUDOR (ART. 61),sexual,,False,False,True,True,29.0
+EXTORSAO (ART. 158) - CAIXA ELETRONICO,extorsao_sequestro,CAIXA ELETRONICO,False,False,True,True,29.0
+A.I.-PORTE ILEGAL DE ARMA DE FOGO DE USO PERMITIDO (ART. 14),armas,,False,True,False,True,28.0
+QUEDA ACIDENTAL,no_delictivo,,False,False,False,False,26.0
+FURTO DE COISA COMUM (ART. 156) - OUTROS,furto,OUTROS,False,False,False,True,25.0
+A.I.-RECEPTACAO (ART. 180) - CARGA,receptacao,CARGA,False,True,False,True,25.0
+MOEDA FALSA (ART. 289),estelionato_fraude,,False,False,False,True,23.0
+EXTORSAO (ART. 158) - APLICATIVO DE MOBILIDADE URBANA,extorsao_sequestro,APLICATIVO DE MOBILIDADE URBANA,False,False,True,True,23.0
+"RECEPTACAO QUALIFICADA (ART. 180, §1O.) - OUTROS",receptacao,OUTROS,False,False,False,True,23.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - OUTROS",furto,OUTROS,True,True,False,True,23.0
+COMUNICACAO DE OBITO,no_delictivo,,False,False,False,False,23.0
+"DANO QUALIFICADO (ART. 163, PAR.UNICO, I)",dano,,True,False,False,True,22.0
+"A.I.-DROGAS PARA CONSUMO PESSOAL SEM AUTORIZACAO OU EM DESACORDO (ART.28,CAPUT)",drogas,,False,True,False,True,22.0
+PERIGO PARA A VIDA OU SAUDE DE OUTREM (ART. 132),otros_delitos,,False,False,False,True,22.0
+LESAO CORPORAL CULPOSA (ART. 129. §6O.),lesao_corporal,,False,False,True,True,22.0
+A.I.-FURTO (ART. 155) - ESTABELECIMENTO ENSINO,furto,ESTABELECIMENTO ENSINO,False,True,False,True,21.0
+DESCUMPRIMENTO DE MEDIDA PROTETIVA DE URGENCIA (ART. 24-A),otros_delitos,,False,False,False,True,21.0
+CORRUPCAO DE MENORES (ART.1º),otros_delitos,,False,False,False,True,21.0
+FURTO DE COISA COMUM (ART. 156) - TRANSEUNTE,furto,TRANSEUNTE,False,False,False,True,21.0
+"A.I.-DROGAS SEM AUTORIZACAO OU EM DESACORDO (ART.33, CAPUT)",drogas,,False,True,False,True,20.0
+FAVORECIMENTO REAL (ART. 349),otros_delitos,,False,False,False,True,20.0
+FALSIDADE IDEOLOGICA (ART. 299),estelionato_fraude,,False,False,False,True,20.0
+"RECEPTACAO CULPOSA (ART. 180, §3O.) - OUTROS",receptacao,OUTROS,False,False,False,True,19.0
+A.I.-ROUBO (ART. 157) - INTERIOR TRANSPORTE COLETIVO,roubo,INTERIOR TRANSPORTE COLETIVO,False,True,True,True,19.0
+PENDENTE DE VALIDACAO,no_delictivo,,False,False,False,False,19.0
+DIFAMACAO (ART. 139),otros_delitos,,False,False,False,True,19.0
+A.I.-ROUBO (ART. 157) - APLICATIVO DE MOBILIDADE URBANA,roubo,APLICATIVO DE MOBILIDADE URBANA,False,True,True,True,18.0
+A.I.-FURTO (ART. 155) - ESTABELECIMENTO COMERCIAL,furto,ESTABELECIMENTO COMERCIAL,False,True,False,True,18.0
+ABUSO DE AUTORIDADE (ART. 3º),otros_delitos,,False,False,False,True,17.0
+"RECEPTACAO QUALIFICADA (ART. 180, §1O.) - CARGA",receptacao,CARGA,False,False,False,True,16.0
+FURTO (ART. 155) - CAIXA ELETRONICO,furto,CAIXA ELETRONICO,False,False,False,True,16.0
+"DANO QUALIFICADO (ART. 163, PAR. UNICO)",dano,,True,False,False,True,16.0
+FAVORECIMENTO PESSOAL (ART. 348),otros_delitos,,False,False,False,True,15.0
+FURTO DE COISA COMUM (ART. 156) - INTERIOR DE VEICULO,furto,INTERIOR DE VEICULO,False,False,False,True,15.0
+ROUBO (ART. 157) - JOALHERIA,roubo,JOALHERIA,False,False,True,True,15.0
+"RECEPTACAO CULPOSA (ART. 180, §3O.) - VEICULO",receptacao,VEICULO,False,False,False,True,15.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO COMERCIAL",furto,ESTABELECIMENTO COMERCIAL,True,True,False,True,14.0
+"DANO QUALIFICADO (ART.163,PAR.UNICO, II)",dano,,True,False,False,True,14.0
+DIRECAO PERIGOSA DE VEICULO NA VIA PUBLICA (ART. 34),transito,,False,False,False,True,14.0
+A.I.-EXTORSAO (ART. 158) - PESSOA,extorsao_sequestro,PESSOA,False,True,True,True,14.0
+FURTO (ART. 155) - VEICULO COMPARTILHADO,furto,VEICULO COMPARTILHADO,False,False,False,True,14.0
+A.I.-AMEACA (ART. 147),ameaca_constrangimento,,False,True,False,True,14.0
+A.I.-FURTO (ART. 155) - INTERIOR TRANSPORTE COLETIVO,furto,INTERIOR TRANSPORTE COLETIVO,False,True,False,True,14.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - SAIDINHA DE BANCO",furto,SAIDINHA DE BANCO,True,False,False,True,14.0
+COACAO NO CURSO DO PROCESSO (ART. 344),otros_delitos,,False,False,False,True,13.0
+"APROPRIACAO DE COISA ACHADA (ART. 169, PAR. UNICO, II)",estelionato_fraude,,False,False,False,True,12.0
+TORTURA (ART. 1º),lesao_corporal,,False,False,True,True,11.0
+FALSIFICACAO DE DOCUMENTO PUBLICO (ART. 297),estelionato_fraude,,False,False,False,True,11.0
+A.I.-CAPUT CORROMPER OU FACILITAR A CORRUPCAO DE MENOR DE 18 ANOS (244B),otros_delitos,,False,True,False,True,11.0
+USURPACAO DE FUNCAO PUBLICA (ART. 328),otros_delitos,,False,False,False,True,11.0
+A.I.-FURTO (ART. 155) - RESIDENCIA,furto,RESIDENCIA,False,True,False,True,11.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR TRANSPORTE COLETIVO",furto,INTERIOR TRANSPORTE COLETIVO,True,True,False,True,11.0
+TOMBAMENTO,transito,,False,False,False,True,11.0
+A.I.-POSSE IRREGULAR DE ARMA DE FOGO DE USO PERMITIDO (ART.12),armas,,False,True,False,True,11.0
+A.I.-DISPARO DE ARMA DE FOGO (ART. 15),armas,,False,True,False,True,10.0
+CUMPRIMENTO DE MANDADO DE PRISAO TEMPORARIA,no_delictivo,,False,False,False,False,10.0
+PREVARICACAO (ART. 319),otros_delitos,,False,False,False,True,10.0
+"ESTRITO CUMPRIMENTO DE DEVER LEGAL (ART. 23, III)",no_delictivo,,False,False,False,False,10.0
+JOGO DE AZAR (ART. 50),otros_delitos,,False,False,False,True,9.0
+A.I.-DANO (ART. 163),dano,,False,True,False,True,9.0
+CUMPRIMENTO DE MANDADO DE BUSCA E APREENSAO,no_delictivo,,False,False,False,False,9.0
+A.I.-ROUBO (ART. 157) - ESTABELECIMENTO-OUTROS,roubo,ESTABELECIMENTO-OUTROS,False,True,True,True,9.0
+INDEFERIDO,no_delictivo,,False,False,False,False,9.0
+"FALSA IDENTIDADE, USAR, COMO PROPRIO, DOCUMENTO DE IDENTIDADE ALHEIA (ART. 308)",estelionato_fraude,,False,False,False,True,8.0
+OUTRAS FRAUDES (ART. 176),estelionato_fraude,,False,False,False,True,8.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - INTERIOR ESTABELECIMENTO",furto,INTERIOR ESTABELECIMENTO,True,True,False,True,8.0
+FURTO DE COISA COMUM (ART. 156) - ESTABELECIMENTO COMERCIAL,furto,ESTABELECIMENTO COMERCIAL,False,False,False,True,8.0
+A.I.-HOMICIDIO CULPOSO NA DIRECAO DE VEICULO AUTOMOTOR (ART. 302),transito,,False,True,False,True,8.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - RESIDENCIA",furto,RESIDENCIA,True,True,False,True,8.0
+VIOLACAO DE DOMICILIO (ART. 150),ameaca_constrangimento,,False,False,False,True,8.0
+"DANO QUALIFICADO (ART.163, PAR.UNICO, IV)",dano,,True,False,False,True,7.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - CONDOMINIO RESIDENCIAL",furto,CONDOMINIO RESIDENCIAL,True,False,False,True,7.0
+DENUNCIACAO CALUNIOSA (ART. 339),otros_delitos,,False,False,False,True,7.0
+FRAUDE PROCESSUAL (ART. 347),estelionato_fraude,,False,False,False,True,7.0
+"A.I.-DANO QUALIFICADO (ART.163, PAR.UNICO, III)",dano,,True,True,False,True,7.0
+LESAO CORPORAL (ART. 129 §12),lesao_corporal,,False,False,True,True,7.0
+"FRAUDE PARA RECEBIMENTO DE INDENIZACAO OU VALOR DE SEGURO (ART. 171, §2O., V)",estelionato_fraude,,False,False,False,True,7.0
+PORTE DE ARMA (ART. 19),armas,,False,False,False,True,6.0
+PERSEGUIR (ART. 147-A),ameaca_constrangimento,,False,False,False,True,6.0
+USO ILEGITIMO DE UNIFORME OU DISTINTIVO (ART. 46),otros_delitos,,False,False,False,True,6.0
+FURTO (ART. 155),furto,SIN ESPECIFICAR,False,False,False,True,6.0
+A.I.-FALSA IDENTIDADE (ART. 307),estelionato_fraude,,False,True,False,True,6.0
+FURTO (ART. 155) - JOALHERIA,furto,JOALHERIA,False,False,False,True,6.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - VEICULO COMPARTILHADO",furto,VEICULO COMPARTILHADO,True,False,False,True,6.0
+A.I.-RECEPTACAO (ART. 180),receptacao,SIN ESPECIFICAR,False,True,False,True,6.0
+"A.I.-HOMICIDIO QUALIFICADO (ART. 121, §2O.)",homicidio_doloso,,True,True,True,True,6.0
+"INJURIA REAL (ART. 140, §2O.)",lesao_corporal,,False,False,True,True,6.0
+A.I.-ROUBO (ART. 157) - COLETIVO,roubo,COLETIVO,False,True,True,True,6.0
+IRREGULARIDADES FUNCIONAIS,otros_delitos,,False,False,False,True,6.0
+RECEPTACAO (ART. 180) - APLICATIVO DE MOBILIDADE URBANA,receptacao,APLICATIVO DE MOBILIDADE URBANA,False,False,False,True,6.0
+"ASSOCIAREM-SE DUAS OU MAIS PESSOAS - ARTS. 33, CAPUT E § 1O, E 34 (ART.35,CAPUT)",drogas,,False,False,False,True,6.0
+POSSE NAO JUSTIFICADA DE INSTR. DE EMPR. NO FURTO (ART. 25),otros_delitos,,False,False,False,True,5.0
+A.I.-TRAFEGAR EM VELOCIDADE INCOMPATIVEL (ART. 311),transito,,False,True,False,True,5.0
+A.I.-SEQUESTRO E CARCERE PRIVADO (ART. 148),extorsao_sequestro,SIN ESPECIFICAR,False,True,True,True,5.0
+A.I.-EXTORSAO MEDIANTE SEQÜESTRO (ART. 159),extorsao_sequestro,SIN ESPECIFICAR,False,True,True,True,5.0
+A.I. LESAO CORPORAL (ART. 129 §12),lesao_corporal,,False,True,True,True,5.0
+FUGA DE PESSOA PRESA OU SUBMETIDA A MEDIDA DE SEGURANCA (ART. 351),otros_delitos,,False,False,False,True,5.0
+EVASAO MEDIANTE VIOLENCIA CONTRA A PESSOA (ART. 352),otros_delitos,,False,False,False,True,5.0
+A.I.-FURTO (ART. 155) - ESTABELECIMENTO-OUTROS,furto,ESTABELECIMENTO-OUTROS,False,True,False,True,5.0
+FURTO DE COISA COMUM (ART. 156) - INTERIOR TRANSPORTE COLETIVO,furto,INTERIOR TRANSPORTE COLETIVO,False,False,False,True,5.0
+A.I.-DIRECAO PERIGOSA DE VEICULO NA VIA PUBLICA (ART. 34),transito,,False,True,False,True,4.0
+EXTORSAO MEDIANTE SEQÜESTRO (ART. 159) - APLICATIVO DE MOBILIDADE URBANA,extorsao_sequestro,APLICATIVO DE MOBILIDADE URBANA,False,False,True,True,4.0
+FALTA DE HABILITACAO PARA DIRIGIR VEICULO (ART. 32),transito,,False,False,False,True,4.0
+"LESAO CORPORAL SEGUIDA DE MORTE (ART. 129, §3O.)",homicidio_doloso,,False,False,True,True,4.0
+ABUSO DE AUTORIDADE (ART. 4º),otros_delitos,,False,False,False,True,4.0
+PRATICAR ATO DE ABUSO A ANIMAIS (ART. 32),otros_delitos,,False,False,False,True,4.0
+"HOMICIDIO CULPOSO (ART. 121, §3O.)",homicidio_culposo,,False,False,False,True,4.0
+CONTRABANDO OU DESCAMINHO (ART. 334),otros_delitos,,False,False,False,True,4.0
+INSTRUMENTO DE EMPREGO USUAL NA PRATICA DE FURTO (ART. 24),otros_delitos,,False,False,False,True,4.0
+EVASAO/FUGA DE CRIANCA OU ADOLESCENTE CONSUMADA,no_delictivo,,False,False,False,False,4.0
+A.I.-DESACATO (ART. 331),otros_delitos,,False,True,False,True,4.0
+"A.I.-ART 2º - PROMOVER, CONSTITUIR, FINANCIAR OU INTEGRAR ORGANIZACAO CRIMINOSA",otros_delitos,,False,True,False,True,3.0
+FUGA CONSUMADA,no_delictivo,,False,False,False,False,3.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - FIOS E CABOS",furto,FIOS E CABOS,True,False,False,True,3.0
+"LESAO CORPORAL DE NATUREZA GRAVISSIMA (ART. 129, §2O.)",lesao_corporal,,False,False,True,True,3.0
+FURTO DE COISA COMUM (ART. 156) - INTERIOR ESTABELECIMENTO,furto,INTERIOR ESTABELECIMENTO,False,False,False,True,3.0
+CRIME CONTRA AS RELACOES DE CONSUMO (ART. 7º),otros_delitos,,False,False,False,True,3.0
+"DISPOSICAO DE COISA ALHEIA COMO PROPRIA (ART. 171, §2O., I)",estelionato_fraude,,False,False,False,True,3.0
+EMBRIAGUEZ (ART. 62),otros_delitos,,False,False,False,True,3.0
+ENGAVETAMENTO,transito,,False,False,False,True,3.0
+EXPLOSAO (ART. 251),dano,,False,False,False,True,3.0
+A.I.-FURTO (ART. 155) - CONDOMINIO RESIDENCIAL,furto,CONDOMINIO RESIDENCIAL,False,True,False,True,3.0
+A.I.-ESTELIONATO (ART. 171),estelionato_fraude,,False,True,False,True,3.0
+ROUBO (ART. 157),roubo,SIN ESPECIFICAR,False,False,True,True,3.0
+A.I.-EXTORSAO MEDIANTE SEQÜESTRO (ART. 159) - PESSOA,extorsao_sequestro,PESSOA,False,True,True,True,3.0
+PROMOVER TULMULTO (ART. 41-B),otros_delitos,,False,False,False,True,3.0
+A.I.-INJURIA (ART. 140),otros_delitos,,False,True,False,True,3.0
+RECUSA DADOS SOBRE PROPRIA IDENTIDADE/QUALIFIC. (ART. 68),otros_delitos,,False,False,False,True,3.0
+A.I.-FURTO (ART. 155) - COLETIVO,furto,COLETIVO,False,True,False,True,3.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.)",furto,SIN ESPECIFICAR,True,True,False,True,3.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - APLICATIVO DE MOBILIDADE URBANA",furto,APLICATIVO DE MOBILIDADE URBANA,True,True,False,True,3.0
+OMISSAO DE SOCORRO (ART. 135),otros_delitos,,False,False,False,True,3.0
+ART 2º - § 2º - HAVENDO EMPREGO DE ARMA DE FOGO,armas,,False,False,False,True,3.0
+VIOLACAO DE CORRESPONDENCIA (ART. 151),otros_delitos,,False,False,False,True,2.0
+FALSO TESTEMUNHO OU FALSA PERICIA (ART. 342),estelionato_fraude,,False,False,False,True,2.0
+EXERCICIO ARBITRARIO OU ABUSO DE PODER (ART. 350),otros_delitos,,False,False,False,True,2.0
+AUTO-ACUSACAO FALSA (ART. 341),estelionato_fraude,,False,False,False,True,2.0
+"APROPRIACAO DE COISA HAVIDA POR ERRO, CASO FORTUITO, FORCA DA NATUREZA (ART 169)",estelionato_fraude,,False,False,False,True,2.0
+A.I.-VIOLACAO DE DOMICILIO (ART. 150),ameaca_constrangimento,,False,True,False,True,2.0
+A.I.-ROUBO (ART. 157) - ESTABELECIMENTO ENSINO,roubo,ESTABELECIMENTO ENSINO,False,True,True,True,2.0
+PREVARICACAO (ART. 319-A),otros_delitos,,False,False,False,True,2.0
+EXERCICIO ILEGAL DE PROFISSAO OU ATIVIDADE (ART. 47),otros_delitos,,False,False,False,True,2.0
+ENTREGAR PRODUTOS CUJOS COMPONENTES POSSAM CAUSAR DEPENDENCIA (ART. 243),drogas,,False,False,False,True,2.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - CAIXA ELETRONICO",furto,CAIXA ELETRONICO,True,False,False,True,2.0
+"DESABAMENTO OU DESMORONAMENTO (ART. 256, CAPUT)",otros_delitos,,False,False,False,True,2.0
+VIOLACAO DE DIREITO AUTORAL (ART. 184),otros_delitos,,False,False,False,True,2.0
+"A.I.-DANO QUALIFICADO (ART. 163, PAR.UNICO, I)",dano,,True,True,False,True,2.0
+EXTORSAO INDIRETA (ART. 160),extorsao_sequestro,SIN ESPECIFICAR,False,False,True,True,2.0
+A.I.-EMBRIAGUEZ AO VOLANTE (ART. 306),transito,,False,True,False,True,2.0
+A.I.-FURTO (ART. 155) - CARGA,furto,CARGA,False,True,False,True,2.0
+PRISAO TEMPORARIA,no_delictivo,,False,False,False,False,2.0
+RIXA (ART. 137),lesao_corporal,,False,False,True,True,2.0
+"A.I.-INCENDIO (ART. 250, CAPUT)",dano,,False,True,False,True,2.0
+SUBTRACAO DE INCAPAZES (ART. 249),otros_delitos,,False,False,False,True,2.0
+SUPRESSAO DE DOCUMENTO (ART. 305),otros_delitos,,False,False,False,True,2.0
+A.I.-FURTO (ART. 155) - APLICATIVO DE MOBILIDADE URBANA,furto,APLICATIVO DE MOBILIDADE URBANA,False,True,False,True,2.0
+"88-PRATICAR, INDUZIR OU INCITAR DISCRIMINACAO DE PESSOA EM RAZAO DE SUA DEFIC",otros_delitos,,False,False,False,True,2.0
+A.I.-RECEPTACAO (ART. 180) - APLICATIVO DE MOBILIDADE URBANA,receptacao,APLICATIVO DE MOBILIDADE URBANA,False,True,False,True,2.0
+"A.I.-RECEPTACAO CULPOSA (ART. 180, §3O.) - VEICULO",receptacao,VEICULO,False,True,False,True,2.0
+A.I.-PERIGO PARA A VIDA OU SAUDE DE OUTREM (ART. 132),otros_delitos,,False,True,False,True,2.0
+PRATICAR A DISCRIMINACAO (ART. 20) - ETNIA,otros_delitos,,False,False,False,True,2.0
+A.I.-USO DE DOCUMENTO FALSO (ART. 304),estelionato_fraude,,False,True,False,True,2.0
+PERTURBACAO DO TRABALHO OU DO SOSSEGO ALHEIOS (ART. 42),otros_delitos,,False,False,False,True,2.0
+"A.I.-LESAO CORPORAL DE NATUREZA GRAVE (ART. 129, §1O.)",lesao_corporal,,False,True,True,True,2.0
+VIOLACAO DO SEGREDO PROFISSIONAL (ART. 154),otros_delitos,,False,False,False,True,2.0
+"EXERCICIO ILEGAL DA MEDICINA, ARTE DENTARIA OU FARMACEUTICA (ART. 282)",otros_delitos,,False,False,False,True,1.0
+A.I.-ROUBO (ART. 157) - VEICULO COMPARTILHADO,roubo,VEICULO COMPARTILHADO,False,True,True,True,1.0
+A.I.-ROUBO (ART. 157) - CONDOMINIO RESIDENCIAL,roubo,CONDOMINIO RESIDENCIAL,False,True,True,True,1.0
+"EXERCICIO REGULAR DE DIREITO (ART.23, III)",no_delictivo,,False,False,False,False,1.0
+"ART. 308-PARTICIPAR, NA DIRECAO DE VEICULO AUTOMOTOR, EM VIA PUBLICA, DE CORRIDA",transito,,False,False,False,True,1.0
+MATAR ESPECIMES DA FAUNA SILVESTRE (ART. 29),otros_delitos,,False,False,False,True,1.0
+ABANDONO MATERIAL (ART. 244),otros_delitos,,False,False,False,True,1.0
+MAUS-TRATOS (ART. 136),otros_delitos,,False,False,False,True,1.0
+A.I.-OUTRAS FRAUDES (ART. 176),estelionato_fraude,,False,True,False,True,1.0
+REPRODUCAO OU ADULTERACAO DE SELO OU PECA FILATELICA (ART. 303),otros_delitos,,False,False,False,True,1.0
+A.I.-FURTO DE COISA COMUM (ART. 156) - VEICULO,furto,VEICULO,False,True,False,True,1.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - CARGA",furto,CARGA,True,True,False,True,1.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO-OUTROS",furto,ESTABELECIMENTO-OUTROS,True,True,False,True,1.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - ESTABELECIMENTO ENSINO",furto,ESTABELECIMENTO ENSINO,True,True,False,True,1.0
+A.I.-FUGA DE LOCAL DE ACIDENTE (ART. 305),transito,,False,True,False,True,1.0
+"RECEPTACAO CULPOSA (ART. 180, §3O.) - CARGA",receptacao,CARGA,False,False,False,True,1.0
+"A.I.-RECEPTACAO CULPOSA (ART. 180, §3O.) - OUTROS",receptacao,OUTROS,False,True,False,True,1.0
+A.I.-MOEDA FALSA (ART. 289),estelionato_fraude,,False,True,False,True,1.0
+"A.I.-RECEPTACAO QUALIFICADA (ART. 180, §1O.) - VEICULO",receptacao,VEICULO,False,True,False,True,1.0
+"OUTRAS SUBSTANCIAS NOCIVAS A SAUDE PUBLICA (ART. 278, CAPUT)",otros_delitos,,False,False,False,True,1.0
+LAVAGEM DE DINHEIRO (ART. 1º),otros_delitos,,False,False,False,True,1.0
+"INCENDIO CULPOSO (ART. 250, §2O.)",dano,,False,False,False,True,1.0
+CONSTRUIR ESTABELECIMENTOS POTENCIALMENTE POLUIDORES (ART. 60),otros_delitos,,False,False,False,True,1.0
+INCITACAO AO CRIME (ART. 286),otros_delitos,,False,False,False,True,1.0
+"FURTO QUALIFICADO (ART. 155, §4O.) - JOALHERIA",furto,JOALHERIA,True,False,False,True,1.0
+FURTO DE COISA COMUM (ART. 156) - ESTABELECIMENTO BANCARIO,furto,ESTABELECIMENTO BANCARIO,False,False,False,True,1.0
+"INOVAR, ARTIFICIOSAMENTE, EM CASO DE ACIDENTE AUTOMOBILISTICO (ART. 312)",transito,,False,False,False,True,1.0
+INTERCEPTACAO TELEFONICA (ART. 10),otros_delitos,,False,False,False,True,1.0
+CAPUT SUBMETER CRIANCA OU ADOLESCENTE A PROSTITUICAO (ART. 244-A),sexual,,False,False,True,True,1.0
+"CAPUT - ALICIAR, ASSEDIAR, INSTIGAR OU CONSTRANGER (ART.241D)",sexual,,False,False,True,True,1.0
+INDUZIMENTO A ESPECULACAO (ART. 174),otros_delitos,,False,False,False,True,1.0
+EXCESSO NA COBRANCA DE DIVIDAS (ART. 71),otros_delitos,,False,False,False,True,1.0
+FRUSTRACAO DE DIREITO ASSEGURADO POR LEI TRABALHISTA (ART. 203),otros_delitos,,False,False,False,True,1.0
+FALSIFICACAO DE SELO OU SINAL PUBLICO (ART. 296),estelionato_fraude,,False,False,False,True,1.0
+"DANO EM COISA DE VALOR ARTISTICO, ARQUEOLOGICO OU HISTORICO (ART. 165)",dano,,False,False,False,True,1.0
+CORTAR OU TRANSFORMAR EM CARVAO MADEIRA DE LEI (ART. 45),otros_delitos,,False,False,False,True,1.0
+CORRUPCAO PASSIVA (ART. 317),otros_delitos,,False,False,False,True,1.0
+CRIMES ASSIMILADOS AO DE MOEDA FALSA (ART. 290),estelionato_fraude,,False,False,False,True,1.0
+FURTO DE COISA COMUM (ART. 156) - ESTABELECIMENTO-OUTROS,furto,ESTABELECIMENTO-OUTROS,False,False,False,True,1.0
+"A.I.-DANO QUALIFICADO (ART.163, PAR.UNICO, IV)",dano,,True,True,False,True,1.0
+A.I.-CALUNIA (ART. 138),otros_delitos,,False,True,False,True,1.0
+"A.I.-DANO QUALIFICADO (ART. 163, PAR. UNICO)",dano,,True,True,False,True,1.0
+FAZER AFIRMACAO FALSA OU ENGANOSA (ART. 66),estelionato_fraude,,False,False,False,True,1.0
+FALSIFICACAO DE PAPEIS PUBLICOS (ART. 293),estelionato_fraude,,False,False,False,True,1.0
+FRAUDE NO COMERCIO (ART. 175),estelionato_fraude,,False,False,False,True,1.0
+FURTO (ART. 155) - FIOS E CABOS,furto,FIOS E CABOS,False,False,False,True,1.0
+"INVADIR OU ADENTRAR, CLANDESTINA OU ASTUCIOSAMENTE, OU A REVELIA DA... (ART.22)",otros_delitos,,False,False,False,True,1.0
+ATENTADO CONTRA A SEGURANCA DE OUTRO MEIO DE TRANSPORTE (ART. 262),otros_delitos,,False,False,False,True,1.0
+"INOVAR ARTIFICIOSAMENTE, NO CURSO DE DILIGENCIA, DE INVESTIGACAO OU...(ART.23)",otros_delitos,,False,False,False,True,1.0
+"INDUZIR, INSTIGAR OU AUXILIAR ALGUEM AO USO INDEVIDO DE DROGA(ART.33,§2º)",drogas,,False,False,False,True,1.0
+A.I.-ABANDONO DE INCAPAZ (ART. 133),otros_delitos,,False,True,False,True,1.0
+"A.I.-ASSOCIAREM-SE DUAS OU MAIS PESSOAS - ARTS. 33, CAPUT E § 1O, E 34",drogas,,False,True,False,True,1.0
+VIOLACAO DE SUSPENSAO/PROIBICAO (ART. 307),transito,,False,False,False,True,1.0
+SUICIDIO CONSUMADO,no_delictivo,,False,False,False,False,1.0
+TENTATIVA DE EVASAO/FUGA DE PACIENTE DE ESTABELECIMENTO HOSPITALAR,no_delictivo,,False,False,False,False,1.0
+SUICIDIO TENTADO,no_delictivo,,False,False,False,False,1.0
+SIMULACAO DA QUALIDADE DE FUNCIONARIO (ART. 45),otros_delitos,,False,False,False,True,1.0
+VIOLENCIA ARBITRARIA (ART. 322),otros_delitos,,False,False,False,True,1.0
+A.I.-EXTORSAO MEDIANTE SEQÜESTRO (ART. 159) - CAIXA ELETRONICO,extorsao_sequestro,CAIXA ELETRONICO,False,True,True,True,1.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - SAIDINHA DE BANCO",furto,SAIDINHA DE BANCO,True,True,False,True,1.0
+PRIVAR A CRIANCA OU O ADOLESCENTE DE SUA LIBERDADE (ART. 230),otros_delitos,,False,False,False,True,1.0
+A.I.-VIAS DE FATO (ART. 21),lesao_corporal,,False,True,True,True,1.0
+OMISSAO DE CAUTELA (ART. 13 - PAR.UNICO),otros_delitos,,False,False,False,True,1.0
+A.I.-TRAFICO DE ENTORPECENTE (ART. 12),drogas,,False,True,False,True,1.0
+MORTE NATURAL,no_delictivo,,False,False,False,False,1.0
+"NAS MESMAS PENAS INCORRE QUEM : (ART.33,§1º)",drogas,,False,False,False,True,1.0
+ABANDONO INTELECTUAL (ART. 246),otros_delitos,,False,False,False,True,1.0
+ABORTO PROVOCADO POR TERCEIRO SEM O CONSENTIMENTO DA GESTANTE (ART. 125),otros_delitos,,False,False,False,True,1.0
+MOTIM DE PRESOS (ART. 354),otros_delitos,,False,False,False,True,1.0
+A.I.-PORTE DE ARMA (ART. 19),armas,,False,True,False,True,1.0
+PRATICAR A DISCRIMINACAO (ART. 20) - PROCEDENCIA NACIONAL,otros_delitos,,False,False,False,True,1.0
+"PICHAR, GRAFITAR OU POR OUTRO MEIO CONSPURCAR EDIFICACAO OU MONUMENTO URBANO (AR",dano,,False,False,False,True,1.0
+PERIGO DE CONTAGIO DE MOLESTIA GRAVE (ART. 131),otros_delitos,,False,False,False,True,1.0
+PRATICAR A DISCRIMINACAO (ART. 20) - COR,otros_delitos,,False,False,False,True,1.0
+"ENTREGAR ARMA, MUNICAO OU EXPLOSIVO (ART. 241)",armas,,False,False,False,True,0.0
+FURTO DE COISA COMUM (ART. 156) - RESIDENCIA,furto,RESIDENCIA,False,False,False,True,0.0
+CORRUPCAO ATIVA DE TESTEMUNHA (ART. 343),otros_delitos,,False,False,False,True,0.0
+CASA DE PROSTITUICAO (ART.229),sexual,,False,False,True,True,0.0
+"CAPUT-OFERECER, TROCAR, DISPONIBILIZAR, TRANSMITIR, DISTRIBUIR, PUBLICAR (241A)",sexual,,False,False,True,True,0.0
+CRUELDADE CONTRA ANIMAIS (ART. 64),otros_delitos,,False,False,False,True,0.0
+COMERCIO ILEGAL DE ARMA DE FOGO (ART. 17),armas,,False,False,False,True,0.0
+"CONCUSSAO (ART. 316, CAPUT)",otros_delitos,,False,False,False,True,0.0
+"INDUZIMENTO A FUGA, ENTREGA ARBITRARIA OU SONEGACAO DE INCAPAZES (ART. 248)",otros_delitos,,False,False,False,True,0.0
+CRIMES CONTRA A FAUNA (ART. 27),otros_delitos,,False,False,False,True,0.0
+"FRAUDE NA ENTREGA DE COISA (ART. 171, §2O., IV)",estelionato_fraude,,False,False,False,True,0.0
+FAZER OU PROMOVER PUBLICIDADE ENGANOSA (ART. 67),otros_delitos,,False,False,False,True,0.0
+FAVORECIMENTO DA PROSTITUICAO OU OUTRA FORMA DE EXPLORACAO SEXUAL DE VULNERAVEL,sexual,,False,False,True,True,0.0
+USURA PECUNIARIA OU REAL (ART. 4º),otros_delitos,,False,False,False,True,0.0
+"V - DIVULGAR A CONDICAO DO PORTADOR DO HIV OU DE DOENTE DE AIDS, COM INTUITO DE",otros_delitos,,False,False,False,True,0.0
+UTILIZAR-SE DE CRIANCA OU ADOLESCENTE EM CENA DE SEXO EXPLICITO (ART. 240),sexual,,False,False,True,True,0.0
+EXPOR A PERIGO A INTEGRIDADE E SAUDE (ART. 99),otros_delitos,,False,False,False,True,0.0
+"FRAUDE NO PAGAMENTO POR MEIO DE CHEQUE (ART. 171, §2O., VI)",estelionato_fraude,,False,False,False,True,0.0
+FALSIFICACAO DE DOCUMENTO PARTICULAR OU FALSIFICACAO DE CARTAO,estelionato_fraude,,False,False,False,True,0.0
+"FABRICAR, VENDER, TRANSPORTAR OU SOLTAR BALOES (ART. 42)",otros_delitos,,False,False,False,True,0.0
+"A.I.-CAPITULO IV - PATRIO PODER, TUTELA OU CURATELA (ARTS. 248 E 249)",otros_delitos,,False,True,False,True,0.0
+TRAFICO DE ENTORPECENTE (ART. 12),drogas,,False,False,False,True,0.0
+ULTRAJE A CULTO E IMPEDIMENTO OU PERTURBACAO DE ATO A ELE RELATIVO (ART. 208),otros_delitos,,False,False,False,True,0.0
+"VENDER OU EXPOR A VENDA FOTOGRAFIA, VIDEO OU OUTRO REGISTRO(ART. 241)",sexual,,False,False,True,True,0.0
+VIOLACAO DE LUGAR OU OBJETO (ART. 26),otros_delitos,,False,False,False,True,0.0
+USO DE DOCUMENTO FALSO (ART. 353),estelionato_fraude,,False,False,False,True,0.0
+"ESBULHO POSSESSORIO (ART. 161, §1O., II)",otros_delitos,,False,False,False,True,0.0
+FUGA TENTADA,no_delictivo,,False,False,False,False,0.0
+EXTORSAO MEDIANTE SEQÜESTRO (ART. 159) - CAIXA ELETRONICO,extorsao_sequestro,CAIXA ELETRONICO,False,False,True,True,0.0
+"DIVULGACAO DE CENA DE ESTUPRO E IMAGENS DE NUDEZ, SEXO OU PORNOGRAFIA(ART.218-C)",sexual,,False,False,True,True,0.0
+FURTO DE COISA COMUM (ART. 156) - COLETIVO,furto,COLETIVO,False,False,False,True,0.0
+FURTO DE COISA COMUM (ART. 156) - CAIXA ELETRONICO,furto,CAIXA ELETRONICO,False,False,False,True,0.0
+FURTO DE COISA COMUM (ART. 156) - ESTABELECIMENTO ENSINO,furto,ESTABELECIMENTO ENSINO,False,False,False,True,0.0
+FURTO DE COISA COMUM (ART. 156) - CONDOMINIO RESIDENCIAL,furto,CONDOMINIO RESIDENCIAL,False,False,False,True,0.0
+CORRUPCAO DE MENORES (ART. 218),otros_delitos,,False,False,False,True,0.0
+CORRUPCAO DE MENORES (ART.218),otros_delitos,,False,False,False,True,0.0
+DESOBEDIENCIA A DECISAO JUDICIAL SOBRE PERDA OU SUSPENSAO DE DIREITO (ART. 359),otros_delitos,,False,False,False,True,0.0
+"DESTRUICAO, SUBTRACAO OU OCULTACAO DE CADAVER (ART. 211)",otros_delitos,,False,False,False,True,0.0
+CRIME CONTRA A ORDEM TRIBUTARIA (ART. 1º),otros_delitos,,False,False,False,True,0.0
+ENVENENAMENTO DE AGUA POTAVEL/SUBST. ALIMENTICIA OU MEDICINAL (ART. 270),otros_delitos,,False,False,False,True,0.0
+ESTUPRO DE VULNERAVEL (ART.217-A),sexual,,False,False,True,True,0.0
+ESTUPRO (ART. 213),sexual,,False,False,True,True,0.0
+BUSCA E APREENSAO,no_delictivo,,False,False,False,False,0.0
+ATENTADO VIOLENTO AO PUDOR (ART. 214),sexual,,False,False,True,True,0.0
+ATO OBSCENO (ART. 233),sexual,,False,False,True,True,0.0
+ATO OBSCENO (ART.233),sexual,,False,False,True,True,0.0
+ASSOCIACAO PARA A PRATICA DOS ARTS. 12 OU 13 (ART. 14),otros_delitos,,False,False,False,True,0.0
+"ART.216B -PRODUZIR, FOTOGRAFAR, FILMAR OU REGISTRAR, POR QUALQUER MEIO, CONTEUDO",sexual,,False,False,True,True,0.0
+ATENTADO CONTRA A LIBERDADE DE TRABALHO (ART. 197),otros_delitos,,False,False,False,True,0.0
+"INDUZIMENTO, INSTIGACAO OU AUXILIO, SE RESULTA LESAO GRAVE (ART. 122)",otros_delitos,,False,False,False,True,0.0
+COAGIR O IDOSO (ART. 107),otros_delitos,,False,False,False,True,0.0
+PERTURBACAO DA TRANQÜILIDADE (ART. 65),otros_delitos,,False,False,False,True,0.0
+PETRECHOS DE FALSIFICACAO (ART. 294),estelionato_fraude,,False,False,False,True,0.0
+PECULATO (ART. 312),otros_delitos,,False,False,False,True,0.0
+PORTE DE ARMA DE FOGO (ART. 10),armas,,False,False,False,True,0.0
+PORTE DE ENTORPECENTE (ART. 16),drogas,,False,False,False,True,0.0
+"OMISSAO DE CAUTELA (ART. 13, CAPUT)",otros_delitos,,False,False,False,True,0.0
+POSSE SEXUAL MEDIANTE FRAUDE (ART. 215),sexual,,False,False,True,True,0.0
+MORTE DECORRENTE DE INTERVENCAO POLICIAL,morte_intervencao_policial,,False,False,True,True,0.0
+MEDIACAO PARA SERVIR A LASCIVIA DE OUTREM (ART.227),sexual,,False,False,True,True,0.0
+ART. 215A - IMPORTUNACAO SEXUAL,sexual,,False,False,True,True,0.0
+ART. 216A - ASSEDIO SEXUAL,sexual,,False,False,True,True,0.0
+ART. 215 - VIOLACAO SEXUAL MEDIANTE FRAUDE,sexual,,False,False,True,True,0.0
+APROPRIAR-SE DE BENS DO IDOSO (ART. 102),estelionato_fraude,,False,False,False,True,0.0
+"ART 2º - § 4º INCISO I, HAVENDO PARTICIPACAO DE CRIANCA OU ADOLESCENTE",otros_delitos,,False,False,False,True,0.0
+ART. 213 - ESTUPRO,sexual,,False,False,True,True,0.0
+LESAO CORPORAL SEGUIDA DE MORTE,homicidio_doloso,,False,False,True,True,0.0
+ALTERACAO DE LIMITES (ART. 161),otros_delitos,,False,False,False,True,0.0
+APOLOGIA AO CRIME OU CRIMINOSO (ART. 287),otros_delitos,,False,False,False,True,0.0
+"OFERECER DROGA A PESSOA DE SEU RELACIONAMENTO (ART.33,§3º)",drogas,,False,False,False,True,0.0
+OMISSAO CAUTELA NA GUARDA/CONDUCAO ANIMAIS (ART. 31),otros_delitos,,False,False,False,True,0.0
+A.I.-VIOLENCIA DOMESTICA,lesao_corporal,,False,True,True,True,0.0
+ABANDONAR IDOSO OU NAO PROVER SUAS NECESSIDADES ( ART.98),otros_delitos,,False,False,False,True,0.0
+ABANDONO DE INCAPAZ (ART. 133),otros_delitos,,False,False,False,True,0.0
+PRESO EVADIDO (SEM MANDADO),no_delictivo,,False,False,False,False,0.0
+"PREP. DE PEQ QTDE DE SUBSTANCIA OU PRODUTO CAUSADOR DE DEPENDENCIA (ART.28,§.1º)",drogas,,False,False,False,True,0.0
+A.I.-RECEPTACAO (ART. 180) - JOALHERIA,receptacao,JOALHERIA,False,True,False,True,0.0
+A.I.-POSSE NAO JUSTIFICADA DE INSTR. DE EMPR. NO FURTO (ART. 25),otros_delitos,,False,True,False,True,0.0
+PRATICAR A DISCRIMINACAO (ART. 20) - RACIAL,otros_delitos,,False,False,False,True,0.0
+PRATICAR A DISCRIMINACAO (ART. 20),otros_delitos,,False,False,False,True,0.0
+PORTE DE OBJETO DESTINADO A FABRICACAO DE ENTORPECENTE (ART. 13),drogas,,False,False,False,True,0.0
+RETENCAO DE DOCUMENTO (ART. 3º),otros_delitos,,False,False,False,True,0.0
+"QQ. OBJETO DESTINADO A FABR., PREP., PROD. OU TRANSFORMACAO DE DROGAS (ART.34)",drogas,,False,False,False,True,0.0
+PRODUZIR SUBSTANCIA TOXICA (ART. 56),otros_delitos,,False,False,False,True,0.0
+RETER CARTAO MAGNETICO OU OUTRO DOCUMENTO (ART. 104),otros_delitos,,False,False,False,True,0.0
+A.I.-FURTO DE COISA COMUM (ART. 156) - RESIDENCIA,furto,RESIDENCIA,False,True,False,True,0.0
+RECEPTACAO (ART. 180) - JOALHERIA,receptacao,JOALHERIA,False,False,False,True,0.0
+"QUEM SE ASSOCIA P/PRATICA REITERADA DO CRIME DEFINIDO ART.36 (ART.35,PAR.UNICO)",drogas,,False,False,False,True,0.0
+A.I.-LESAO CORPORAL (ART 129 § 9º),lesao_corporal,,False,True,True,True,0.0
+A.I.-IMPORTUNACAO SEXUAL (ART.215A),sexual,,False,True,True,True,0.0
+"A.I.-FURTO QUALIFICADO (ART. 155, §4O.) - CONDOMINIO RESIDENCIAL",furto,CONDOMINIO RESIDENCIAL,True,True,False,True,0.0
+RUFIANISMO (ART.230),sexual,,False,False,True,True,0.0
+A.I.-ESTUPRO DE VULNERAVEL (ART.217-A),sexual,,False,True,True,True,0.0
+A.I.-ESTUPRO (ART.213),sexual,,False,True,True,True,0.0
+"A.I.-DISCRIMINAR PESSOA IDOSA, POR QUALQUER MOTIVO (ART.96, §1º)",otros_delitos,,False,True,False,True,0.0
+A.I.-FURTO (ART. 155) - CONDOMINIO COMERCIAL,furto,CONDOMINIO COMERCIAL,False,True,False,True,0.0
+A.I.-DIFAMACAO (ART. 139),otros_delitos,,False,True,False,True,0.0
+A.I.-DISCRIMINAR PESSOA IDOSA (ART. 96),otros_delitos,,False,True,False,True,0.0
+A.I.-FURTO (ART. 155),furto,SIN ESPECIFICAR,False,True,False,True,0.0
+RUFIANISMO (ART. 230),sexual,,False,False,True,True,0.0
+SATISFACAO DE LASCIVIA MEDIANTE PRESENCA DE CRIANCA OU ADOLESCENTE (ART.218-A),sexual,,False,False,True,True,0.0
+SUBMETER CRIANCA OU ADOLESCENTE A VEXAME (ART. 232),otros_delitos,,False,False,False,True,0.0
+SUBTRACAO OU INUTILIZACAO DE LIVRO OU DOCUMENTO (ART. 337),otros_delitos,,False,False,False,True,0.0
+"TIRAR, SUPRIMIR, DESTRUIR OU DANIFICAR COISA PROPRIA (ART. 346)",otros_delitos,,False,False,False,True,0.0
+VIOLACAO DE TELECOMUNICACOES (ART. 56),otros_delitos,,False,False,False,True,0.0
+VIOLENCIA PSICOLOGICA CONTRA A MULHER (ART. 147-B),ameaca_constrangimento,,False,False,False,True,0.0

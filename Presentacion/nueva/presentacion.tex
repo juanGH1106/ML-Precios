@@ -77,10 +77,93 @@
   \end{itemize}
 \end{frame}
 
+% Mapa: lo genera codes/08_mapas_calor.py (de ahí salen también los números de esta diapositiva,
+% salvo los de la subprefeitura Sé: celdas del panel y población 2010 de Access to Opportunity,
+% asignadas por su centro a los 96 distritos de GeoSampa; Sé = 8 distritos. Cuenta hecha aparte, sin script).
 \begin{frame}{Motivación}
- Pedirle a Claude el índice Ellison–Glaeser de concentracion de crimenes por barrios o alguna pavada asi.
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \centering
+      \includegraphics[height=0.84\textheight]{figuras/mapa_calor_delitos_ventas.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Crimen y ventas cubren la misma mancha urbana, pero con picos distintos: el crimen en el centro, las ventas hacia el sudoeste.
+        \item El 10\% de las celdas tiene el 56\% de los delitos y el 74\% de las ventas.
+        \item La subprefeitura Sé (centro) tiene el 3,8\% de la población, el 14,4\% de los delitos y el 10\% de las ventas.
+        \item Correlación de rangos por celda: 0,78 con todas; 0,26 entre las que tienen delitos y ventas.
+      \end{itemize}
+      \vspace{0.3em}
+      \nota{\scriptsize SPSafe (sin registros administrativos ni ``morte suspeita'') e ITBI. Promedio anual por celda de 200 m, 2011--2022 (crimen sin 2013 ni 2017). Población residente de 2010. Escala logarítmica; gris = cero.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
 
- Mapa de calor del crimen y de la cantidad de ventas
+% Números: los imprime codes/08_mapas_calor.py (Paso 6).
+\begin{frame}{Estadísticas descriptivas}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \textbf{Delitos y ventas por celda}\\[0.5em]
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+                 & \multicolumn{2}{c}{Delitos} & \multicolumn{2}{c}{Ventas} \\
+        \cmidrule(lr){2-3} \cmidrule(l){4-5}
+                 & Total & Por año & Total & Por año \\
+        \midrule
+        Promedio & 90,7  & 9,1     & 62,5  & 5,2 \\
+        Mínimo   & 1     & 0,1     & 1     & 0,1 \\
+        Máximo   & 5.210 & 521     & 2.763 & 230 \\
+        \midrule
+        Celdas   & \multicolumn{2}{c}{23.483} & \multicolumn{2}{c}{19.182} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \textbf{Cantidad de celdas}\\[0.5em]
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+                    & Con ventas & Sin ventas & Total \\
+        \midrule
+        Con delitos & 18.782 & \resaltar{4.701} & 23.483 \\
+        Sin delitos & \resaltar{400} & 15.169 & 15.569 \\
+        \midrule
+        Total       & 19.182 & 19.870 & 39.052 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{1.2em}
+  \begin{itemize}
+    \item Correlación entre delitos y ventas en las 18.782 celdas que tienen ambos: \textbf{0,26} de rangos (Spearman) y \textbf{0,19} lineal (Pearson).
+  \end{itemize}
+  \vspace{0.6em}
+  \nota{\scriptsize Celdas de 200 m, 2011--2022 (crimen sin 2013 ni 2017: 10 años; ventas: 12 años). La tabla de la izquierda no cuenta las celdas que nunca tuvieron delitos (columnas de delitos) o ventas (columnas de ventas).\par}
+\end{frame}
+
+% Figuras y números de las dos diapositivas que siguen: codes/10_scatter_por_tipo.py
+\begin{frame}{Delitos y transacciones pasadas, por tipo de transacción}
+  \centering
+  \includegraphics[width=0.96\textwidth]{figuras/scatter_tipo_transaccion.pdf}
+  \par\vspace{0.2em}
+  \raggedright\footnotesize
+  \textbf{Ningún tipo anticipa los delitos de forma robusta.} La de los remates desaparece sin los valores extremos.
+  \par\vspace{0.2em}
+  \nota{\scriptsize Desvíos del promedio de la celda (en transacciones, el promedio de ese tipo). 18.782 celdas con delitos y ventas, 28 trimestres. Puntos: una muestra; rectas: todos los datos. Errores agrupados por celda.\par}
+\end{frame}
+
+\begin{frame}{Delitos y ventas pasadas, por tipo de inmueble}
+  \centering
+  \includegraphics[width=0.96\textwidth]{figuras/scatter_tipo_inmueble.pdf}
+  \par\vspace{0.2em}
+  \raggedright\footnotesize
+  \textbf{Tampoco por tipo de inmueble.} La pendiente más marcada es la de terrenos, pero no es significativa al 5\%.
+  \par\vspace{0.2em}
+  \nota{\scriptsize Solo compraventas. Obra nueva: departamentos nuevos registrados con el número fiscal del terreno. Misma muestra y desvíos que la diapositiva anterior.\par}
 \end{frame}
 
 % Referencias ----------------------------------------
@@ -97,6 +180,12 @@
   \referencia{Jacobs, J. (1961). \textit{The Death and Life of Great American Cities}. Random House.}
 
   \referencia{Jargowsky, P. A. y Park, Y. (2009). Cause or consequence? Suburbanization and crime in U.S. metropolitan areas. \textit{Crime \& Delinquency}, 55(1), 28--50.}
+
+\end{frame}
+
+\begin{frame}{Referencias (cont.)}
+  \footnotesize
+  \setlength{\parskip}{0.45em}
 
   \referencia{Morenoff, J.D., Sampson, R.J., 1997. Violent crime and the spatial dynamics of neigh- borhood transition: Chicago, 1970–1990. \textit{Social Forces} 76 (1), 31–64.}
 
