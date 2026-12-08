@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-08 (`ventas_lag1` y `volumen_ventas` en `05_panel.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-08 (`ventas_lag1` y `volumen_ventas` en `05_panel.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -21,7 +21,7 @@ por ejemplo: `python codes/00_grilla.py`.
 | `07_variables_geosampa.py` | Convierte esas capas en variables por celda × año (medidas al 1 de enero) | `00`, `06` y `data/raw/inauguraciones_estaciones.csv` | `variables_geosampa.parquet` | ~3 min |
 | `08_mapas_calor.py` | Mapa de calor de delitos y compraventas (promedio anual 2011–2022 por celda, escala logarítmica) y estadísticas descriptivas para la presentación | `00`, `05` | En `Presentacion/nueva/figuras/`: `mapa_calor_delitos_ventas.pdf` y `.png` | ~20 s |
 | `09_scatter_efectos_fijos.py` | Dos scatters de delitos contra ventas del trimestre anterior: sacando el efecto fijo de cada celda, y además controlando por el volumen de transacciones (FWL) | `05` | En `Presentacion/nueva/figuras/`: `scatter_efectos_fijos` y `scatter_fwl_volumen` (`.pdf` y `.png`) | ~20 s |
-| `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…) | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion` y `scatter_tipo_inmueble` (`.pdf` y `.png`) | ~30 s |
+| `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…); viviendas por transacción y remates por inmueble | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion`, `scatter_tipo_inmueble`, `scatter_vivienda_por_transaccion` y `scatter_remate_por_inmueble` (`.pdf` y `.png`) | ~30 s |
 
 ---
 
@@ -254,6 +254,15 @@ pero con un panel y un color por tipo. El último panel compara las pendientes (
    van aparte porque el IPTU todavía las llama "terreno") · cochera · terreno · comercial y otros.
 3. Cada panel dibuja una muestra: hasta 3.000 trimestres con transacciones de ese tipo y 3.000 sin.
    Las rectas usan todos los datos.
+4. **Cruces, en un solo plot con colores:** viviendas por transacción (compraventa, remate, otro) y remates por
+   inmueble (vivienda, comercio, terreno, otro). Puntos: hasta 1.500 trimestres con transacciones por color,
+   con un poco de ruido horizontal (solo en el dibujo) para que no se apilen.
+   "Otro" en remates: cocheras, industrias, depósitos, etc.
+5. Imprime el cuadro de la diapositiva "Paso 2: 18 variables candidatas", con las categorías que van a usar
+   los modelos (remates y ejecuciones juntos; obra nueva en "otro").
 
 **Resultado:** ningún tipo predice los delitos de forma robusta. El remate da −0,18 (error estándar 0,09), pero
 se va a cero (−0,005) al sacar los trimestres con delitos extremos.
+En los cruces, las viviendas no predicen con ningún tipo de transacción. Los remates de comercios dan −0,72
+(error 0,30), pero 5 celdas explican el 64% del resultado y los remates del trimestre *siguiente* dan casi lo
+mismo (−0,67): no anticipan los delitos.

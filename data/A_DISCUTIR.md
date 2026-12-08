@@ -5,6 +5,17 @@
 
 ---
 
+## Novedades para Azul (2026-12-08)
+- **Pregunta afinada:** ¿las *variaciones* en las ventas formales ayudan a predecir las *variaciones* en las denuncias?
+- **Cambió `05_panel.py`:** predecimos todos los delitos; se suman ventas y volumen (R$) del trimestre anterior.
+- **Resultado hasta ahora:** sacando el efecto fijo, las ventas no anticipan los delitos, ni en total ni por tipo (punto 9).
+- **Plan para elegir el modelo:** punto 10 y tres diapositivas nuevas. Todavía no hay ningún modelo en el repo.
+- **Para opinar:** "Propuesto, falta confirmar" en el punto 10.
+- **Consigna del profesor:** resumen en `CLAUDE.md`. ¿Presentamos el viernes 11/12? Confirmar.
+- **Ojo:** el repo es público, también `context/` (propuesta y revisión de literatura). Los crudos van en `data/raw/`.
+
+---
+
 ## Pendientes
 
 ### 1. Variable de resultado → **decidido: todos los delitos** (2026-12-07, ver "Decidido")
@@ -50,10 +61,27 @@
   transacciones (FWL) también da cero.
 - **Por tipo** (`10_scatter_por_tipo.py`): ningún tipo de transacción ni de inmueble predice de forma robusta.
   Remates: −0,18 (error 0,09), pero −0,005 sin los trimestres con delitos extremos.
-- **Propuesta (sin decidir):** guardar 2022 como "caja fuerte" (Kleinberg et al., 2018): no usarlo en ningún
-  modelo hasta el final.
-- **Sin efectos fijos de tiempo** para predecir trimestres futuros: tendencia + trimestre + pandemia.
+  Viene de los remates de **comercios** (−0,72; error 0,30), no de viviendas (+0,08; error 0,08). No es
+  anticipación: los remates del trimestre siguiente dan casi lo mismo (−0,67) y 5 celdas explican el 64%.
+- **Sin efectos fijos de tiempo:** los de los trimestres futuros no se conocen.
 - **Zonificación general:** fuera por ahora (cambio de 2017 en parte artificial; categorías distintas).
+
+### 10. Cómo elegir el modelo → **decidido: mejor conjunto con OLS** (2026-12-08, ver "Decidido")
+- **Predicción de referencia, sin modelo:** el próximo trimestre = promedio de los últimos 4 trimestres de la celda.
+  Ej.: hubo 4, 6, 5 y 5 delitos → predice 5; si después hay 7, se equivoca por 2.
+- **Para qué:** un modelo que no se equivoca menos que eso no sirve.
+- **No es el efecto fijo:** ese es el promedio de la celda en *todos* los años de entrenamiento, y se resta a los
+  datos antes de estimar.
+- **Prueba previa** (fuera del repo, 27 candidatas, sin 2022): elige solo crimen de los últimos 12 meses y del
+  último trimestre; el ITBI no entra. Mejora apenas a la referencia: 2,91 contra 2,96 (raíz del error
+  cuadrático medio). En 2020 (pandemia) casi no predice. El 1% de las observaciones explica 73% a 90% del error.
+- **Propuesto, falta confirmar:**
+  - Entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. Guardar 2022 para una sola prueba final
+    ("caja fuerte", Kleinberg et al., 2018).
+  - Sumar el crimen de los últimos 12 meses: es el mejor predictor. Con él son 18 candidatas.
+  - Precio de la vivienda: mediana por m² de 12 meses (con un trimestre falta en el 64% de los casos), relativa
+    a la ciudad (saca la inflación). Sin ventas → promedio de la celda.
+  - Estandarizar igual en todos los modelos, solo con los años de entrenamiento.
 
 ### 8. Cambio en la geocodificación del crimen (2015)
 - **Problema:** algunos lugares "se mudan" de coordenada en 2015 (ej. Av. Olavo Fontoura: un punto
@@ -74,6 +102,7 @@
 ### 5. Pandemia (2020–2021)
 - **Problema:** en 2020 los delitos caen ~24%; afecta al crimen y al mercado inmobiliario.
 - **Propuesta:** variable indicadora + prueba de robustez sin esos años.
+- **Nota:** la indicadora no ayuda a predecir 2020 (en los años anteriores siempre vale cero).
 
 ### 6. Escala de las señales de precio
 - **Problema:** pocas ventas por celda. Medido (compraventas 2011–2022, 39.052 celdas):
@@ -101,6 +130,7 @@
 - **Opciones:** excluirlas del precio y usarlas como señal aparte ("lanzamientos por celda") ·
   revisar si el salto de 2019 es un cambio de registro (no verificado).
 - **Propuesta:** precio solo con reventa; lanzamientos como variable aparte.
+- **En los modelos (2026-12-08):** la obra nueva cuenta en "otro", no en vivienda.
 
 ---
 
@@ -138,7 +168,7 @@
 | Problema | Estado |
 |---|---|
 | `share_parques` sube 22% de golpe en 2021 (90% de todo el cambio del período) | Abierto: revisar si es un parque nuevo o un cambio de registro |
-| Con efecto fijo queda poca variación: entre 0,3% y 15%, salvo estación nueva (81%) | Van a aportar poco |
+| Con efecto fijo queda poca variación: entre 0,3% y 15%, salvo estación nueva (81%) | Decidido: los modelos no las usan |
 
 ---
 
@@ -157,6 +187,9 @@
 | 2026-12-07 | **Variable a predecir: todos los delitos** (`crimen_total`), sin separar por tipo (Juan) | Las etiquetas de los tipos cambian entre años (la caída de uno se compensa con la suba de otros); el total es estable |
 | 2026-12-08 | **Efecto fijo clásico** (desvíos respecto del promedio de la celda), no el promedio como variable (Juan) | La pregunta es si las variaciones en las ventas formales predicen las variaciones en las denuncias |
 | 2026-12-08 | **Predictora: ventas del trimestre anterior** (`ventas_lag1`), menos el promedio de ventas por trimestre de la celda (Juan) | Reemplaza a las ventas de los últimos 12 meses como señal principal |
+| 2026-12-08 | **Modelo lineal: mejor conjunto** (OLS, todas las combinaciones) (Juan) | No se saltea ninguna combinación; con 18 candidatas son 262 mil modelos |
+| 2026-12-08 | **Candidatas del ITBI:** {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}, del trimestre anterior, más el precio de la vivienda (Juan) | Van directo a la pregunta. Remates y ejecuciones juntos son 35 mil casos |
+| 2026-12-08 | **Fuera de los modelos:** estacionalidad, crimen de las vecinas y variables de entorno (Juan) | No mejoraban la predicción (las vecinas sí, un poco, en logaritmos); con efectos fijos el entorno casi no varía |
 
 **Cómo se implementan 2013 y 2017 como faltantes (en el panel):**
 - Las filas se mantienen; el conteo de crimen queda vacío, no en cero.

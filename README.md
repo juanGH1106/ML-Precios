@@ -4,7 +4,9 @@ TP final de Machine Learning (Maestría, UNLP). Juan de Mendonça y Azul Mendui�
 
 Pregunta: ¿los precios y la actividad inmobiliaria de hoy (ITBI) mejoran la predicción del crimen
 futuro en São Paulo, una vez que ya sabemos dónde hubo crimen en el pasado?
-Detalle en `context/proposal.docx`. Decisiones y pendientes en `CLAUDE.md` (memoria del proyecto).
+En concreto: ¿las variaciones en las ventas formales de una celda ayudan a predecir las variaciones en las denuncias?
+Detalle en `context/proposal.docx`. Decisiones en `CLAUDE.md` (memoria del proyecto); novedades y pendientes
+en `data/A_DISCUTIR.md`.
 
 ## Estructura de carpetas
 

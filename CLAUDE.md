@@ -10,6 +10,16 @@ en São Paulo, una vez que ya sabemos dónde hubo crimen en el pasado? Ver `cont
 `Presentacion/nueva/presentacion.tex`. Papers en `lit/`.
 Revisión de literatura de Azul: `context/Revisión de literatura precio de vivienda y crimen.pdf`.
 
+## Consigna del profesor (repo `ignaciomsarmiento/ML_UNLP_Lectures`, `PS/ML_Project_UNLP.pdf`)
+- Camino 1 (pregunta y datos propios): nota máxima 10. Reunión inicial 30% + presentación final 70%.
+- Final (70 puntos): método de ML, validación y comparación 25 · respuesta e implicancias 20 · originalidad 15 ·
+  claridad, defensa y reproducibilidad 10.
+- Pide: base creíble; mismas filas, variables, particiones y métricas para todos los modelos; cambios de
+  variables como experimento aparte (con y sin ITBI); métrica ligada a la decisión; estabilidad, umbrales y
+  subgrupos; terminar con una recomendación para alguien que decide. La complejidad sola no es un aporte.
+- Entrega por mail: diapositivas, código y README corto (con dependencias y script principal). Presentación en la
+  última clase (¿viernes 2026-12-11? a confirmar). Todos tienen que poder defender el análisis.
+
 ## Bases
 | Base | Rol | Unidad | Período | Estado |
 |---|---|---|---|---|
@@ -92,21 +102,39 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
     calcula solo con los años de entrenamiento.
   - Predictora de ventas: las del **trimestre anterior** (`ventas_lag1`), en desvíos. Control:
     `volumen_ventas_lag1` (precio × cantidad).
+  - **Modelo lineal: mejor conjunto** (OLS, todas las combinaciones de las candidatas).
+  - **Candidatas:** crimen del último trimestre; transacciones del trimestre anterior cruzadas {compraventa,
+    remate o ejecución, otras} × {vivienda, comercio, otro}, con sus 6 totales; precio por m² de las viviendas.
+    La obra nueva va en "otro".
+  - **Afuera:** estacionalidad, crimen de las vecinas y variables de entorno (con efectos fijos casi no
+    varían; siguen en el panel, pero los modelos no las usan).
   - **Lasso y Ridge: ANOTADO, NO HACER hasta que Juan lo pida.** Primero restar las medias de cada celda y
     después estimar sobre los desvíos, así no se penalizan los efectos fijos.
+- **Propuesto, FALTA QUE JUAN Y AZUL LO CONFIRMEN** (motivos en `data/A_DISCUTIR.md`, punto 10):
+  - **Predicción de referencia, sin modelo:** el promedio de los últimos 4 trimestres de la celda
+    (`crimen_total_ult12m / 4`). Un modelo sirve solo si se equivoca menos que eso.
+  - **Validación en el tiempo:** entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. 2022 guardado
+    para una sola prueba final.
+  - **Sumar el crimen de los últimos 12 meses** a las candidatas (con esa son 18).
+  - **Precio:** mediana por m² de los últimos 12 meses, relativa a la de la ciudad.
+  - **Estandarizar:** después de restar el promedio de la celda, dividir por el desvío estándar de los años
+    de entrenamiento. Igual para todos los modelos (en OLS no cambia nada; en Lasso y Ridge es obligatorio).
 - **Resultado hasta ahora:** sacando el efecto fijo, las ventas del trimestre anterior **no predicen** los
   delitos (pendiente 0,003; error estándar 0,004). Igual controlando por volumen, por tipo de transacción y
   por tipo de inmueble. Única pista: relación negativa chica en bloques de 1 km y en logaritmos.
 - **Hallazgos en los datos:** ventas "en lote madre" desde 2019 (obra nueva con SQL del terreno; marcadas, sin
   precio); coordenadas por defecto en el crimen 2011–2014 (delitos de comisarías del interior; se
   excluyen en `05`); posible cambio de geocodificación del crimen en 2015 (pendiente 8).
-- **Presentación** (`Presentacion/nueva/`, 9 páginas): framework, motivación (mapa), descriptivas, scatter por
-  tipo de transacción y por tipo de inmueble, referencias. El mapa y las descriptivas usan todas las celdas.
+- **Presentación** (`Presentacion/nueva/`, 12 páginas): framework, motivación (mapa), descriptivas, scatter por
+  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, referencias.
+  El mapa y las descriptivas usan todas las celdas.
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
 - **A completar a mano:** verificar fechas de estaciones con `verificado = no`.
-- **Próximo paso:** medir el cambio de geocodificación de 2015; variables del IPTU que cambian en el tiempo
-  (stock, usos, construcción nueva, tasa de rotación = ventas / stock); rezagos espaciales (celdas vecinas).
+- **Próximo paso:** confirmar lo propuesto y armar `11_modelos.py` (candidatas, predicción de referencia y mejor
+  conjunto). Todavía no hay ningún modelo en el repo.
+- **Después, si hay tiempo:** medir el cambio de geocodificación de 2015; variables del IPTU que cambian en el
+  tiempo (stock, usos, tasa de rotación = ventas / stock); celdas vecinas como robustez.
 
 ## Decisiones tomadas sobre crimen (2026-12-04) — aplicar en el armado del panel
 - **Período 2011–2022.** No se geocodifica 2006–2010.
