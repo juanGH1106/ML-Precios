@@ -1,7 +1,7 @@
 # =============================================================================
 # 05_panel.py
 # Arma la BASE FINAL: un panel celda × período. Cada fila es una celda de 200 m en un período
-# (por defecto, un trimestre) y tiene:
+# (desde 2026-12-08, un semestre) y tiene:
 #   * lo que queremos predecir: cuántos delitos hubo en esa celda en ese período
 #   * las variables para predecirlo, mirando SOLO el pasado (períodos anteriores):
 #     crimen pasado, cantidad de ventas y precio de los inmuebles (ITBI)
@@ -10,9 +10,9 @@
 # Antes hay que haber corrido: 00_grilla.py, 01_crimen_spsafe.py y 04_itbi.py
 #
 # Resultado (en data/processed/final/):
-#   panel_<nivel>.parquet   -> ej. panel_trimestre.parquet  (qué es cada variable: final/DICCIONARIO.md)
+#   panel_<nivel>.parquet   -> ej. panel_semestre.parquet  (qué es cada variable: final/DICCIONARIO.md)
 #
-# Para cambiar el nivel temporal: cambiar NIVEL en el Paso 1 y volver a correr.
+# Para cambiar el nivel temporal: cambiar NIVEL en comun.py y volver a correr.
 # Decisiones que se aplican acá (ver data/A_DISCUTIR.md):
 #   * Período 2011–2022.
 #   * 2013 y 2017: el crimen queda VACÍO (no en cero). El ITBI de esos años sí se usa.
@@ -21,32 +21,25 @@
 #   * Ventas para predecir: las del período anterior (ventas_lag1, decidido 2026-12-08). También quedan
 #     las variables del ITBI con ventana de los últimos 12 meses.
 #   * Precio: solo reventas (sin obra nueva "en lote madre", cuya área está mal).
+#   * Variables de los modelos (decidido 2026-12-08, Paso 5e): crimen de los períodos anteriores,
+#     transacciones del período anterior por tipo y precio de la vivienda relativo a la ciudad.
 # =============================================================================
 
 # --- Paso 0: librerías -------------------------------------------------------
 import numpy as np
 import pandas as pd
 import pyogrio
-from comun import DATA_PROCESSED, GRILLA, coordenadas_por_defecto
+from comun import (DATA_PROCESSED, GRILLA, PANEL, NIVEL, MESES_POR_PERIODO, PERIODOS_POR_ANIO, ANIO_INICIO, ANIO_FIN,
+                   indice_periodo, clasificar_itbi, coordenadas_por_defecto)
 
 # --- Paso 1: parámetros que se pueden cambiar ---------------------------------
-NIVEL = "trimestre"                # "mes", "trimestre", "semestre" o "anio"
-ANIO_INICIO, ANIO_FIN = 2011, 2022
+# (el nivel temporal y los años están en comun.py)
 ANIOS_CRIMEN_FALTANTE = [2013, 2017]
 ANIOS_PANDEMIA = [2020, 2021]
 VENTANA_MESES = 12                 # cuántos meses hacia atrás miran las variables del ITBI y del crimen
 PERCENTILES_PRECIO = (0.01, 0.99)  # se descartan precios por m2 extremos (el 1% más bajo y más alto de cada año)
 
-MESES_POR_PERIODO = {"mes": 1, "trimestre": 3, "semestre": 6, "anio": 12}[NIVEL]
-PERIODOS_POR_ANIO = 12 // MESES_POR_PERIODO
-VENTANA = max(1, VENTANA_MESES // MESES_POR_PERIODO)   # ventana medida en períodos (ej. 4 trimestres)
-
-
-def indice_periodo(anio, mes):
-    """Numera los períodos de forma consecutiva: 0 = primer período de 2011, 1 = el siguiente, etc.
-    Sirve para "mirar hacia atrás" restando 1, 2, 3... sin preocuparse por el cambio de año."""
-    return (anio.astype(int) - ANIO_INICIO) * PERIODOS_POR_ANIO + (mes.astype(int) - 1) // MESES_POR_PERIODO
-
+VENTANA = max(1, VENTANA_MESES // MESES_POR_PERIODO)   # ventana medida en períodos (ej. 2 semestres)
 
 # --- Paso 2: el esqueleto del panel: todas las celdas × todos los períodos -----
 print(f"Paso 2: esqueleto del panel ({NIVEL})...", flush=True)
@@ -54,7 +47,7 @@ grilla = pyogrio.read_dataframe(GRILLA, columns=["id_celda", "share_dentro_munic
 n_periodos = (ANIO_FIN - ANIO_INICIO + 1) * PERIODOS_POR_ANIO
 periodos = pd.DataFrame({"periodo_idx": np.arange(n_periodos)})
 periodos["anio"] = ANIO_INICIO + periodos["periodo_idx"] // PERIODOS_POR_ANIO
-periodos["sub_periodo"] = periodos["periodo_idx"] % PERIODOS_POR_ANIO + 1   # ej. trimestre 1 a 4
+periodos["sub_periodo"] = periodos["periodo_idx"] % PERIODOS_POR_ANIO + 1   # ej. semestre 1 o 2
 periodos["periodo"] = periodos["anio"].astype(str) + {
     "mes": "M", "trimestre": "T", "semestre": "S", "anio": "A"}[NIVEL] + periodos["sub_periodo"].astype(str)
 # Todas las combinaciones celda × período (el "producto cruzado")
@@ -146,6 +139,7 @@ def suma_ventana_pasada(columna, ventana, exigir_completa):
 
 # 5a. Crimen pasado
 panel["crimen_total_lag1"] = por_celda["crimen_total"].shift(1)                     # período anterior
+panel["crimen_total_lag2"] = por_celda["crimen_total"].shift(2)                     # dos períodos atrás
 panel["crimen_total_lag_anio"] = por_celda["crimen_total"].shift(PERIODOS_POR_ANIO)   # mismo período del año anterior
 panel[f"crimen_total_ult{VENTANA_MESES}m"] = suma_ventana_pasada("crimen_total", VENTANA, exigir_completa=True)
 
@@ -186,15 +180,59 @@ if archivo_geosampa.exists():
 else:
     print("   OJO: falta variables_geosampa.parquet (correr 07_variables_geosampa.py y volver a correr este)")
 
+# --- Paso 5e: variables de los modelos (candidatas del ITBI, decidido 2026-12-08) -----------
+print("Paso 5e: transacciones por tipo y precio de la vivienda...", flush=True)
+del itbi, reventa
+itbi = pd.read_parquet(DATA_PROCESSED / "itbi_ventas.parquet",
+                       columns=["id_celda", "en_grilla", "es_compraventa", "venta_en_lote_madre", "naturaleza",
+                                "desc_uso_iptu", "anio_transaccion", "mes_transaccion", "precio_m2",
+                                "proporcion_transmitida"])
+# Se usa también 2010, para que las primeras filas de 2011 tengan su pasado completo
+itbi = itbi[itbi["en_grilla"] & itbi["anio_transaccion"].between(ANIO_INICIO - 1, ANIO_FIN)].copy()
+itbi["periodo_idx"] = indice_periodo(itbi["anio_transaccion"], itbi["mes_transaccion"])
+itbi = clasificar_itbi(itbi)                      # la regla está en comun.py
+
+# Transacciones del período anterior: {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}
+NOMBRE_TRANSACCION = {"Compraventa": "compraventa", "Remate o ejecución": "remate", "Otras": "otras"}
+itbi["grupo"] = (itbi["transaccion_modelo"].map(NOMBRE_TRANSACCION) + "_" + itbi["inmueble_modelo"].str.lower() + "_lag1")
+grupos = [f"{t}_{i}_lag1" for t in NOMBRE_TRANSACCION.values() for i in ["vivienda", "comercio", "otro"]]
+por_tipo = itbi.groupby(["id_celda", "periodo_idx", "grupo"]).size().unstack(fill_value=0)[grupos].reset_index()
+por_tipo["periodo_idx"] += 1                      # una transacción de t-1 "se ve" desde el período t
+panel = panel.merge(por_tipo, on=["id_celda", "periodo_idx"], how="left")
+panel[grupos] = panel[grupos].fillna(0).astype("int16")
+# Control: las tres columnas de compraventas tienen que sumar lo mismo que ventas_lag1
+suma = panel[[g for g in grupos if g.startswith("compraventa")]].sum(axis=1)
+assert (suma == panel["ventas_lag1"])[panel["ventas_lag1"].notna()].all()
+
+# Precio de la vivienda. Solo compraventas del inmueble COMPLETO: si se vende una parte (8,5% de los casos), el
+# valor pagado es por esa parte, pero el área es la total, y el precio por m2 sale muy bajo.
+vivienda = itbi[itbi["es_compraventa"] & (itbi["tipo_inmueble"] == "Vivienda") & (itbi["precio_m2"] > 0)
+                & itbi["proporcion_transmitida"].between(99.5, 100.5)].copy()
+limites = vivienda.groupby("anio_transaccion")["precio_m2"].quantile(list(PERCENTILES_PRECIO)).unstack()
+vivienda = vivienda[vivienda["precio_m2"].between(vivienda["anio_transaccion"].map(limites[PERCENTILES_PRECIO[0]]),
+                                                  vivienda["anio_transaccion"].map(limites[PERCENTILES_PRECIO[1]]))]
+# Relativo a la ciudad: a cada venta se le resta la mediana de la ciudad en ese mismo período (saca la inflación).
+# En logaritmos: 0 = igual que la ciudad; 0,10 = aproximadamente 10% más cara.
+log_precio = np.log(vivienda["precio_m2"])
+vivienda["relativo"] = log_precio - log_precio.groupby(vivienda["periodo_idx"]).transform("median")
+# Para cada período: la mediana de las ventas de los 12 meses anteriores en la celda
+ventana = pd.concat([vivienda[["id_celda", "relativo"]].assign(periodo_idx=vivienda["periodo_idx"] + k)
+                     for k in range(1, VENTANA + 1)])
+precio_vivienda = ventana.groupby(["id_celda", "periodo_idx"])["relativo"].median()
+panel = panel.merge(precio_vivienda.rename(f"precio_vivienda_rel_ult{VENTANA_MESES}m").astype("float32").reset_index(),
+                    on=["id_celda", "periodo_idx"], how="left")
+del itbi, vivienda, ventana
+
 # --- Paso 6: indicadoras y guardado --------------------------------------------------
 panel["pandemia"] = panel["anio"].isin(ANIOS_PANDEMIA)
 # ¿Esta fila sirve para entrenar/evaluar? Necesita el crimen actual y el crimen pasado completos
 panel["fila_utilizable"] = panel["crimen_total"].notna() & panel[f"crimen_total_ult{VENTANA_MESES}m"].notna()
+# Para los MODELOS alcanza con el período anterior: se pierden menos filas (decidido 2026-12-08)
+panel["fila_modelo"] = panel["crimen_total"].notna() & panel["crimen_total_lag1"].notna()
 
-salida = DATA_PROCESSED / "final" / f"panel_{NIVEL}.parquet"     # la base final va en su propia carpeta
-salida.parent.mkdir(parents=True, exist_ok=True)
-panel.to_parquet(salida, index=False)
-print(f"Guardado: {salida.name} · {len(panel):,} filas · {panel.shape[1]} columnas")
+PANEL.parent.mkdir(parents=True, exist_ok=True)      # la base final va en su propia carpeta
+panel.to_parquet(PANEL, index=False)
+print(f"Guardado: {PANEL.name} · {len(panel):,} filas · {panel.shape[1]} columnas")
 
 # Resumen rápido para revisar
 resumen = panel.groupby("anio").agg(
@@ -202,8 +240,9 @@ resumen = panel.groupby("anio").agg(
     ventas=("ventas", "sum"),
     ventas_obra_nueva=("ventas_obra_nueva", "sum"),
     filas_utilizables=("fila_utilizable", "sum"),
+    filas_modelo=("fila_modelo", "sum"),
     pct_celdas_con_precio=(f"log_precio_m2_mediana_ult{VENTANA_MESES}m", lambda s: round(100 * s.notna().mean(), 1)),
 )
 print(resumen.to_string())
-print(f"Filas utilizables en total: {int(panel['fila_utilizable'].sum()):,} "
-      f"({panel.loc[panel['fila_utilizable'], 'periodo_idx'].nunique()} períodos)")
+for columna in ["fila_utilizable", "fila_modelo"]:
+    print(f"{columna}: {int(panel[columna].sum()):,} filas ({panel.loc[panel[columna], 'periodo_idx'].nunique()} períodos)")

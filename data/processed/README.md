@@ -1,15 +1,20 @@
 # Bases procesadas (`data/processed/`)
 
 > Bases limpias que generan los scripts de `codes/`. **No se editan a mano**: si algo está mal, se
-> corrige el script y se vuelve a correr. Última actualización: 2026-12-05.
+> corrige el script y se vuelve a correr. Última actualización: 2026-12-08.
 > Qué hace cada script: `codes/README.md`. Problemas y decisiones: `data/A_DISCUTIR.md`.
 
 ## Resumen
 
 | Archivo | Qué es | Una fila = | Filas | Script |
 |---|---|---|---|---|
-| **`final/panel_trimestre.parquet`** | **BASE FINAL para los modelos** | celda × trimestre | 1.874.496 | `05_panel.py` |
+| **`final/panel_semestre.parquet`** | **BASE FINAL para los modelos** | celda × semestre | 937.248 | `05_panel.py` |
+| `final/panel_trimestre.parquet` | La misma base por trimestre (robustez) | celda × trimestre | 1.874.496 | `05_panel.py` |
 | `final/DICCIONARIO.md` | Qué es cada variable de la base final | — | — | (a mano) |
+| `modelos/comparacion_semestre.csv` (y `_trimestre`) | Resultados: error de cada modelo en cada año de prueba | modelo | 11 | `11_modelos.py` |
+| `modelos/mejor_conjunto_semestre.csv` (y `_trimestre`) | Resultados: el mejor modelo de cada tamaño y qué variables usa | cantidad de variables | 12 | `11_modelos.py` |
+| `modelos/lasso_ridge_semestre.csv` (y `_trimestre`) | Resultados: error promedio con cada penalización | penalización | 121 | `11_modelos.py` |
+| `modelos/coeficientes_semestre.csv` (y `_trimestre`) | Resultados: coeficientes de cada modelo, con datos hasta 2021 | variable | 18 | `11_modelos.py` |
 | `grilla_200m.gpkg` | Grilla de celdas de 200 × 200 m (mapa) | celda | 39.052 | `00_grilla.py` |
 | `crimen_sp_geo.parquet` | Delitos dentro de São Paulo con coordenadas y celda | delito | 2.378.798 | `01_crimen_spsafe.py` |
 | `crimen_sin_coordenadas.parquet` | Delitos de comisarías de la capital sin coordenadas (no se usa) | delito | 976.448 | `01_crimen_spsafe.py` |
@@ -27,10 +32,10 @@ Coordenadas en metros: SIRGAS 2000 / UTM 23S (EPSG:31983).
 
 ---
 
-## `final/panel_trimestre.parquet` — base final
-Celda × trimestre, 2011–2022. Tiene lo que se predice (crimen del trimestre) y las variables para
+## `final/panel_semestre.parquet` — base final
+Celda × semestre, 2011–2022. Tiene lo que se predice (crimen del semestre) y las variables para
 predecirlo, todas del pasado: crimen, ventas y precios del ITBI, y entorno urbano de GeoSampa.
-**Ver `final/DICCIONARIO.md`.** Para entrenar y evaluar, usar `fila_utilizable == True`.
+**Ver `final/DICCIONARIO.md`.** Para entrenar y evaluar, usar `fila_modelo == True`.
 
 ## `grilla_200m.gpkg`
 Mapa (se abre en QGIS). Columnas: `id_celda`, `col`, `fila`, `share_dentro_municipio` (parte de la

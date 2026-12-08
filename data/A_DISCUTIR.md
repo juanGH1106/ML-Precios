@@ -7,10 +7,13 @@
 
 ## Novedades para Azul (2026-12-08)
 - **Pregunta afinada:** ¿las *variaciones* en las ventas formales ayudan a predecir las *variaciones* en las denuncias?
-- **Cambió `05_panel.py`:** predecimos todos los delitos; se suman ventas y volumen (R$) del trimestre anterior.
-- **Resultado hasta ahora:** sacando el efecto fijo, las ventas no anticipan los delitos, ni en total ni por tipo (punto 9).
-- **Plan para elegir el modelo:** punto 10 y tres diapositivas nuevas. Todavía no hay ningún modelo en el repo.
-- **Para opinar:** "Propuesto, falta confirmar" en el punto 10.
+- **Pasamos a semestres** (Juan) y sumamos una dummy de 2020. El nivel se cambia en un solo lugar: `NIVEL` en `comun.py`.
+- **Cambió `05_panel.py`:** predecimos todos los delitos; hay variables nuevas (transacciones por tipo, precio de la
+  vivienda). La base es `panel_semestre.parquet`; para los modelos, usar `fila_modelo`.
+- **Modelos (`11_modelos.py`, ahora necesita `scikit-learn`):** mejor conjunto, Lasso y Ridge dependen solo del crimen
+  pasado; el ITBI no aporta (punto 10).
+- **Ojo con ese resultado:** los modelos le ganan a no usar modelo solo en 2020.
+- **Pista:** después de ventas de terrenos hay menos delitos, pero en trimestres no es robusto (punto 9).
 - **Consigna del profesor:** resumen en `CLAUDE.md`. ¿Presentamos el viernes 11/12? Confirmar.
 - **Ojo:** el repo es público, también `context/` (propuesta y revisión de literatura). Los crudos van en `data/raw/`.
 
@@ -38,50 +41,61 @@
 - **Por qué importa:** si es faltante, el modelo aprende una baja falsa.
 - **Propuesta:** comparar con las estadísticas oficiales de la SSP para la capital antes de decidir.
 
-### 3. Nivel temporal → **trimestre** (propuesta en uso desde 2026-12-05; confirmar con Juan)
+### 3. Nivel temporal → **decidido: semestre** (Juan, 2026-12-08; antes era trimestre)
 | Nivel | Delitos por celda-período | % celdas con 0 delitos | % con 0 ventas | Períodos (sin 2013/17) |
 |---|---|---|---|---|
 | Mes | 0,39 | 81% | 90% | 120 |
 | Trimestre | 1,18 | 66% | 81% | 40 |
 | Semestre | 2,36 | 57% | 74% | 20 |
 | Año | 4,73 | 51% | 66% | 10 |
-- **Por qué trimestre:** el año deja ~7 años utilizables (2014 y 2018 pierden el rezago; 2 son de
+- **Por qué no el año:** deja ~7 años utilizables (2014 y 2018 pierden el rezago; 2 son de
   pandemia) → no alcanza para validar. Agregar más baja poco los ceros. Las ventas son escasas en
   cualquier nivel → las variables del ITBI usan una ventana de 12 meses.
-- **Robustez:** semestre (cambiar `NIVEL` en `05_panel.py`).
+- **Cambio a semestre (2026-12-08):** menos ceros y menos ruido, pero 17 períodos para los modelos en vez de 37.
+- **Robustez:** trimestre (cambiar `NIVEL` en `comun.py`). Mejor conjunto elige lo mismo.
 
 ### 9. Efectos fijos de celda → **decidido: clásico, en desvíos** (2026-12-08, ver "Decidido")
 - **Cómo:** a cada variable se le resta el promedio de su celda. Para predecir, ese promedio se calcula
   **solo con los años de entrenamiento** (si no, se filtra el futuro).
-- **Lasso y Ridge (PENDIENTE, todavía no hacerlo):** primero restar las medias de cada celda y después
-  estimar Lasso y Ridge sobre los desvíos. Así no se penalizan los efectos fijos.
-- **Primer resultado** (`09_scatter_efectos_fijos.py`): sacando el efecto fijo, la correlación entre
-  delitos y ventas del trimestre anterior es **0,00** (sin sacarlo, 0,07). En bloques de 1 km y en
-  logaritmos aparece una relación negativa chica (−0,03 a −0,05). Controlando por el volumen de
-  transacciones (FWL) también da cero.
-- **Por tipo** (`10_scatter_por_tipo.py`): ningún tipo de transacción ni de inmueble predice de forma robusta.
-  Remates: −0,18 (error 0,09), pero −0,005 sin los trimestres con delitos extremos.
-  Viene de los remates de **comercios** (−0,72; error 0,30), no de viviendas (+0,08; error 0,08). No es
-  anticipación: los remates del trimestre siguiente dan casi lo mismo (−0,67) y 5 celdas explican el 64%.
-- **Sin efectos fijos de tiempo:** los de los trimestres futuros no se conocen.
+- **Lasso y Ridge:** primero se restan las medias de cada celda y después se estima sobre los desvíos. Así no se
+  penalizan los efectos fijos.
+- **Resultado** (`09`, semestres 2011–2021): sacando el efecto fijo, la correlación entre delitos y ventas del semestre
+  anterior es **0,00** (sin sacarlo, 0,10). Controlando por el volumen, también. En bloques de 1 km y en logaritmos hay
+  una relación negativa chica (−0,03 a −0,04).
+- **Por tipo de transacción** (`10`): nada robusto. Remates: −0,55 (error 0,29), pero −0,04 sin los delitos extremos.
+- **Por tipo de inmueble** (`10`): solo los **terrenos**, −0,12 (0,03). ¿Obras que sacan gente de la calle?
+
+| Terrenos: pendiente (error) | Semestres | Trimestres |
+|---|---|---|
+| Ventas del período anterior | −0,12 (0,03) | −0,04 (0,02) |
+| Ídem, controlando por crimen pasado | −0,08 (0,02) | −0,02 (0,02) |
+| **Placebo:** ventas del período *siguiente* | −0,03 (0,03) | **−0,04 (0,02)** |
+
+- **Lectura:** en semestres pasa el placebo; en trimestres no. Es una pista, no una conclusión. No mejora la predicción.
+- **Sin efectos fijos de tiempo:** los de los semestres futuros no se conocen.
 - **Zonificación general:** fuera por ahora (cambio de 2017 en parte artificial; categorías distintas).
 
 ### 10. Cómo elegir el modelo → **decidido: mejor conjunto con OLS** (2026-12-08, ver "Decidido")
-- **Predicción de referencia, sin modelo:** el próximo trimestre = promedio de los últimos 4 trimestres de la celda.
-  Ej.: hubo 4, 6, 5 y 5 delitos → predice 5; si después hay 7, se equivoca por 2.
+- **Predicción de referencia, sin modelo:** el próximo semestre = promedio de los últimos dos semestres de la celda.
+  Ej.: hubo 4 y 6 delitos → predice 5; si después hay 7, se equivoca por 2.
 - **Para qué:** un modelo que no se equivoca menos que eso no sirve.
 - **No es el efecto fijo:** ese es el promedio de la celda en *todos* los años de entrenamiento, y se resta a los
   datos antes de estimar.
-- **Prueba previa** (fuera del repo, 27 candidatas, sin 2022): elige solo crimen de los últimos 12 meses y del
-  último trimestre; el ITBI no entra. Mejora apenas a la referencia: 2,91 contra 2,96 (raíz del error
-  cuadrático medio). En 2020 (pandemia) casi no predice. El 1% de las observaciones explica 73% a 90% del error.
-- **Propuesto, falta confirmar:**
-  - Entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. Guardar 2022 para una sola prueba final
-    ("caja fuerte", Kleinberg et al., 2018).
-  - Sumar el crimen de los últimos 12 meses: es el mejor predictor. Con él son 18 candidatas.
-  - Precio de la vivienda: mediana por m² de 12 meses (con un trimestre falta en el 64% de los casos), relativa
-    a la ciudad (saca la inflación). Sin ventas → promedio de la celda.
-  - Estandarizar igual en todos los modelos, solo con los años de entrenamiento.
+- **Resultado (`11_modelos.py`, sin 2022):** elige solo el crimen del último semestre y del anteúltimo, en las cuatro
+  pruebas. El ITBI no entra: con todas las candidatas el error no baja. En logaritmos y en trimestres, tampoco.
+
+| Error (raíz del error cuadrático medio) | 2016 | 2019 | 2020 | 2021 | Promedio |
+|---|---|---|---|---|---|
+| Sin modelo: promedio de los últimos dos semestres | 4,02 | 6,45 | 5,76 | 3,80 | 5,01 |
+| Solo efecto fijo | 5,52 | 8,27 | 5,35 | 4,83 | 5,99 |
+| **Mejor conjunto** | 4,11 | 6,67 | 5,26 | 3,81 | **4,96** |
+| OLS con las 18 candidatas | 4,11 | 6,67 | 5,26 | 3,82 | 4,96 |
+| Lasso | 4,11 | 6,67 | 5,26 | 3,82 | 4,96 |
+| Ridge | 4,15 | 6,64 | 5,14 | 3,84 | **4,94** |
+
+- **Lasso** deja varias variables del ITBI, pero con coeficientes casi nulos (el mayor, 0,04; el crimen, 1,8).
+- **Ridge** mejora apenas, y no por el ITBI: solo con crimen pasado también da 4,94. En trimestres no mejora.
+- **Problema:** los modelos le ganan a no usar modelo **solo en 2020**. Sin ese año, pierden (4,86 contra 4,75).
 
 ### 8. Cambio en la geocodificación del crimen (2015)
 - **Problema:** algunos lugares "se mudan" de coordenada en 2015 (ej. Av. Olavo Fontoura: un punto
@@ -99,10 +113,10 @@
 - **Propuesta:** confirmar la fecha del hecho y evaluar cortar los últimos meses antes de cada
   año faltante.
 
-### 5. Pandemia (2020–2021)
+### 5. Pandemia (2020–2021) → **decidido: dummy de 2020** (Juan, 2026-12-08)
 - **Problema:** en 2020 los delitos caen ~24%; afecta al crimen y al mercado inmobiliario.
-- **Propuesta:** variable indicadora + prueba de robustez sin esos años.
-- **Nota:** la indicadora no ayuda a predecir 2020 (en los años anteriores siempre vale cero).
+- **Ojo:** la dummy no ayuda a predecir 2020 (en los años anteriores siempre vale cero). Solo actúa en la prueba de
+  2021, y casi no cambia el error (3,814 con dummy; 3,810 sin).
 
 ### 6. Escala de las señales de precio
 - **Problema:** pocas ventas por celda. Medido (compraventas 2011–2022, 39.052 celdas):
@@ -161,6 +175,7 @@
 | Ventas con fecha de transacción anterior al año de pago (desde 1994) | Se usa la fecha de transacción; el panel usa solo 2011–2022 |
 | Manzanas que cruzan celdas | Medir; robustez con grilla corrida 100 m. Ej.: la celda con más ventas (Interlagos, 2.763) tiene 1.513 ubicadas solo por manzana y 1 delito en 10 años |
 | Pocas ventas por celda | Pendiente 6 |
+| Ventas de una parte del inmueble (8,5% de las viviendas): se paga la parte, pero el área es la total → precio por m² muy bajo | Resuelto en `precio_vivienda_rel_ult12m` (solo ventas completas). `log_precio_m2_mediana_ult12m` todavía las incluye (los modelos no lo usan) |
 | Solo ~80% de las compraventas son residenciales (72% vivienda + 8% obra nueva); el resto son cocheras, comercios y terrenos | Separadas en `10_scatter_por_tipo.py`; el panel cuenta todas |
 | SQL como número (sin ceros iniciales); una columna mal nombrada desde 2019 | Se corrige en el script |
 
@@ -182,13 +197,21 @@
 | ~~2026-12-04~~ | ~~Solo categorías de delito estables~~ → reemplazado el 2026-12-07 | Ver abajo |
 | 2026-12-04 | Ventas ubicadas por SQL → lote fiscal (manzana como respaldo) | Más preciso que geocodificar direcciones |
 | 2026-12-05 | Panel con celda de 200 m; ampliar radio del precio se decide al final | Avanzar sin bloquear |
-| 2026-12-05 | Nivel temporal: trimestre (semestre como robustez) | Suficientes períodos para validar; ventas con ventana de 12 meses |
+| ~~2026-12-05~~ | ~~Nivel temporal: trimestre (semestre como robustez)~~ → reemplazado el 2026-12-08 | Ver abajo |
 | 2026-12-05 | Efectos fijos de celda → de GeoSampa solo variables que cambian en el tiempo | Lo fijo queda absorbido por el efecto fijo |
 | 2026-12-07 | **Variable a predecir: todos los delitos** (`crimen_total`), sin separar por tipo (Juan) | Las etiquetas de los tipos cambian entre años (la caída de uno se compensa con la suba de otros); el total es estable |
 | 2026-12-08 | **Efecto fijo clásico** (desvíos respecto del promedio de la celda), no el promedio como variable (Juan) | La pregunta es si las variaciones en las ventas formales predicen las variaciones en las denuncias |
-| 2026-12-08 | **Predictora: ventas del trimestre anterior** (`ventas_lag1`), menos el promedio de ventas por trimestre de la celda (Juan) | Reemplaza a las ventas de los últimos 12 meses como señal principal |
+| 2026-12-08 | **Nivel temporal: semestre** (trimestre como robustez) (Juan) | Menos ceros y menos ruido |
+| 2026-12-08 | **Dummy de 2020** en los scatters y en los modelos (Juan) | Pandemia |
+| 2026-12-08 | **Predictora: ventas del período anterior** (`ventas_lag1`), menos el promedio de ventas de la celda (Juan) | Reemplaza a las ventas de los últimos 12 meses como señal principal |
 | 2026-12-08 | **Modelo lineal: mejor conjunto** (OLS, todas las combinaciones) (Juan) | No se saltea ninguna combinación; con 18 candidatas son 262 mil modelos |
-| 2026-12-08 | **Candidatas del ITBI:** {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}, del trimestre anterior, más el precio de la vivienda (Juan) | Van directo a la pregunta. Remates y ejecuciones juntos son 35 mil casos |
+| 2026-12-08 | **Candidatas del ITBI:** {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}, del semestre anterior, más el precio de la vivienda (Juan) | Van directo a la pregunta. Remates y ejecuciones juntos son 35 mil casos |
+| 2026-12-08 | **Crimen pasado: último semestre y anteúltimo.** Si el anteúltimo cae en un año sin datos, se repite el último | Juan pidió dos períodos sin perder filas: así son 17 semestres en vez de 14 |
+| 2026-12-08 | **Predicción de referencia, sin modelo:** promedio de los últimos dos semestres (Juan) | Es lo más simple que se puede hacer; solo se usa en los años de prueba, así que no hace perder filas |
+| 2026-12-08 | **Validación:** entrenar con el pasado; probar en 2016, 2019, 2020 y 2021; 2022 guardado para el final (Juan) | Partir al azar dejaría ver el futuro. "Caja fuerte" de Kleinberg et al. (2018) |
+| 2026-12-08 | **Precio de la vivienda:** mediana por m² de 12 meses, relativa a la ciudad; sin ventas → promedio de la celda (Juan) | En un solo trimestre faltaba en el 64% de los casos; lo relativo saca la inflación |
+| 2026-12-08 | **Estandarizar** igual en todos los modelos, con los años de entrenamiento (Juan) | Obligatorio en Lasso y Ridge; en OLS no cambia nada |
+| 2026-12-08 | **Lasso y Ridge:** la penalización con menor error promedio en las cuatro pruebas | Misma regla que el tamaño en mejor conjunto |
 | 2026-12-08 | **Fuera de los modelos:** estacionalidad, crimen de las vecinas y variables de entorno (Juan) | No mejoraban la predicción (las vecinas sí, un poco, en logaritmos); con efectos fijos el entorno casi no varía |
 
 **Cómo se implementan 2013 y 2017 como faltantes (en el panel):**

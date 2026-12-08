@@ -20,7 +20,7 @@ ML-Precios/
 ├── codes/               scripts de Python, numerados en el orden en que se corren
 │   ├── README.md        qué hace cada script (siempre actualizado)
 │   ├── comun.py         rutas y parámetros compartidos (carpetas, tamaño de celda, proyección)
-│   └── 00_grilla.py … 10_scatter_por_tipo.py
+│   └── 00_grilla.py … 11_modelos.py
 └── data/
     ├── A_DISCUTIR.md    problemas de los datos y decisiones pendientes, con contexto
     ├── raw/             datos crudos (ver data/raw/README.md: qué es cada uno y cómo bajarlo)
@@ -39,10 +39,10 @@ livianas (grilla, panel final, variables de GeoSampa). Las bases procesadas de m
 ## Cómo correr todo
 
 Requisitos: Python 3.11 o más nuevo, con `pandas`, `geopandas`, `pyogrio`, `pyarrow`, `scipy`,
-`matplotlib` (gráficos) y `python-calamine` (para leer los Excel del ITBI).
+`matplotlib` (gráficos), `scikit-learn` (modelos) y `python-calamine` (para leer los Excel del ITBI).
 - Windows, si `pip` da error de certificados SSL:
-  `python -m pip install --use-feature=truststore geopandas pyogrio pyarrow scipy matplotlib python-calamine`.
-- Mac con macOS 12: `python3 -m pip install --only-binary=:all: geopandas pyogrio pyarrow scipy matplotlib python-calamine`
+  `python -m pip install --use-feature=truststore geopandas pyogrio pyarrow scipy matplotlib scikit-learn python-calamine`.
+- Mac con macOS 12: `python3 -m pip install --only-binary=:all: geopandas pyogrio pyarrow scipy matplotlib scikit-learn python-calamine`
   (sin `--only-binary` intenta compilar `pyproj` y falla).
 
 Desde la raíz del repo, en orden (detalle y tiempos en `codes/README.md`):
@@ -54,14 +54,16 @@ python codes/03_iptu.py                # ~20 minutos (necesita los ZIP del IPTU 
 python codes/04_itbi.py                # ~10 minutos
 python codes/06_descargar_geosampa_capas.py
 python codes/07_variables_geosampa.py
-python codes/05_panel.py               # ~1-3 minutos: arma data/processed/final/panel_trimestre.parquet
+python codes/05_panel.py               # ~1-3 minutos: arma data/processed/final/panel_semestre.parquet
 # Gráficos de la presentación (van a Presentacion/nueva/figuras/)
 python codes/08_mapas_calor.py          # mapa de calor y estadísticas descriptivas
-python codes/09_scatter_efectos_fijos.py  # delitos contra ventas del trimestre anterior
+python codes/09_scatter_efectos_fijos.py  # delitos contra ventas del semestre anterior
 python codes/10_scatter_por_tipo.py     # ídem, por tipo de transacción y de inmueble
+# Modelos (alcanza con el panel, que está en git)
+python codes/11_modelos.py              # ~20 segundos: mejor conjunto, Lasso y Ridge
 ```
-Para usar la base final alcanza con `data/processed/final/panel_trimestre.parquet` (está en git):
-no hace falta correr nada.
+Para usar la base final alcanza con `data/processed/final/panel_semestre.parquet` (está en git):
+no hace falta correr nada. El nivel temporal (semestre, trimestre…) se cambia con `NIVEL` en `codes/comun.py`.
 
 ## Unidad espacial: grilla de 200 × 200 m
 

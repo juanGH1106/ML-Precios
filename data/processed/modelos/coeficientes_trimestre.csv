@@ -1,0 +1,19 @@
+,Mejor conjunto,Lasso,Ridge,Lasso (solo crimen pasado),Ridge (solo crimen pasado)
+crimen_total_lag1,1.0869,1.0868,1.0867,1.0868,1.0868
+crimen_total_lag2,0.4862,0.4861,0.4862,0.4862,0.4863
+compraventa_vivienda_lag1,0.0,0.0167,0.0128,0.0,0.0
+compraventa_comercio_lag1,0.0,-0.0,-0.001,0.0,0.0
+compraventa_otro_lag1,0.0,-0.0038,-0.0042,0.0,0.0
+remate_vivienda_lag1,0.0,0.0005,0.0005,0.0,0.0
+remate_comercio_lag1,0.0,0.0056,0.0057,0.0,0.0
+remate_otro_lag1,0.0,-0.0029,-0.0025,0.0,0.0
+otras_vivienda_lag1,0.0,-0.0,-0.0022,0.0,0.0
+otras_comercio_lag1,0.0,-0.0014,-0.003,0.0,0.0
+otras_otro_lag1,0.0,0.0092,0.0069,0.0,0.0
+compraventa_total_lag1,0.0,-0.0,0.0026,0.0,0.0
+remate_total_lag1,0.0,-0.0,-0.0003,0.0,0.0
+otras_total_lag1,0.0,0.0,0.0037,0.0,0.0
+total_vivienda_lag1,0.0,0.0084,0.0114,0.0,0.0
+total_comercio_lag1,0.0,-0.0017,-0.0014,0.0,0.0
+total_otro_lag1,0.0,-0.0,-0.0019,0.0,0.0
+precio_vivienda_rel_ult12m,0.0,-0.0013,-0.0014,0.0,0.0

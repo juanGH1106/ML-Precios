@@ -23,7 +23,7 @@ import matplotlib
 matplotlib.use("Agg")                       # dibuja sin abrir ventanas
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
-from comun import DATA_PROCESSED, GRILLA, LIMITE_MUNICIPIO, FIGURAS, TAMANIO_CELDA, CRS_METROS
+from comun import PANEL, GRILLA, LIMITE_MUNICIPIO, FIGURAS, TAMANIO_CELDA, CRS_METROS
 
 # --- Paso 1: parámetros ------------------------------------------------------
 ANIO_INICIO, ANIO_FIN = 2011, 2022
@@ -46,8 +46,7 @@ anios_crimen = (ANIO_FIN - ANIO_INICIO + 1) - len(ANIOS_CRIMEN_FALTANTE)   # 10 
 anios_ventas = ANIO_FIN - ANIO_INICIO + 1                                 # 12 años
 
 # Delitos (crimen_total = todos los delitos) y compraventas: salen del panel
-panel = pd.read_parquet(DATA_PROCESSED / "final" / "panel_trimestre.parquet",
-                        columns=["id_celda", "crimen_total", "ventas"])
+panel = pd.read_parquet(PANEL, columns=["id_celda", "crimen_total", "ventas"])
 por_celda = panel.groupby("id_celda").agg(delitos=("crimen_total", "sum"), ventas=("ventas", "sum"))
 print(f"   delitos: {por_celda['delitos'].sum():,.0f} en {anios_crimen} años · "
       f"compraventas: {por_celda['ventas'].sum():,.0f} en {anios_ventas} años")

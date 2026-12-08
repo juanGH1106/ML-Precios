@@ -26,6 +26,16 @@ CARPETA_GEOSAMPA = DATA_RAW / "GeoSampa"                 # lotes y manzanas fisc
 CARPETA_IPTU_ZIPS = CARPETA_GEOSAMPA / "IPTU"            # IPTU_AAAA.zip (2011–2022), bajados a mano
 CARPETA_CAPAS = CARPETA_GEOSAMPA / "capas"               # capas auxiliares de GeoSampa (.gpkg)
 
+# --- Tiempo (decidido 2026-12-08: semestres; el trimestre queda como robustez) -------------------
+# Para cambiar de nivel: cambiar NIVEL acá y volver a correr 05, 09, 10 y 11.
+NIVEL = "semestre"                  # "mes", "trimestre", "semestre" o "anio"
+ANIO_INICIO, ANIO_FIN = 2011, 2022
+ANIO_DUMMY = 2020                   # pandemia: este año lleva su propia dummy en los scatters y en los modelos
+ANIO_GUARDADO = 2022                # la prueba final: no se usa ni en los scatters ni para elegir el modelo
+MESES_POR_PERIODO = {"mes": 1, "trimestre": 3, "semestre": 6, "anio": 12}[NIVEL]
+PERIODOS_POR_ANIO = 12 // MESES_POR_PERIODO
+PANEL = DATA_PROCESSED / "final" / f"panel_{NIVEL}.parquet"          # la base final, ej. panel_semestre.parquet
+
 # --- Parámetros de la grilla ---------------------------------------------------
 TAMANIO_CELDA = 200   # metros de lado (~1/8 de milla, como McMillen, Sarmiento-Barbieri y Singh 2019)
 CRS_LATLON = 4326     # coordenadas "comunes" de GPS (latitud / longitud)
@@ -45,6 +55,12 @@ def id_celda(col, fila):
     col = np.asarray(col).astype(str)
     fila = np.asarray(fila).astype(str)
     return np.char.add(np.char.add(np.char.add("c", col), "_f"), fila)
+
+
+def indice_periodo(anio, mes):
+    """Numera los períodos de forma consecutiva: 0 = primer período de 2011, 1 = el siguiente, etc.
+    Sirve para "mirar hacia atrás" restando 1, 2, 3... sin preocuparse por el cambio de año."""
+    return (anio.astype(int) - ANIO_INICIO) * PERIODOS_POR_ANIO + (mes.astype(int) - 1) // MESES_POR_PERIODO
 
 
 def coordenadas_por_defecto(crimen, min_delitos_punto=100, min_share_calles=0.4):
@@ -73,13 +89,48 @@ def coordenadas_por_defecto(crimen, min_delitos_punto=100, min_share_calles=0.4)
     return en_punto_defecto | de_interior, len(puntos_defecto), len(delegacias_interior)
 
 
-def sacar_efecto_fijo(valores, celda, trimestre=None):
-    """A cada valor le resta el promedio de su celda (efecto fijo clásico, "within").
-    Si se pasa el trimestre, también le resta el promedio de toda la ciudad en ese trimestre."""
+def clasificar_itbi(itbi):
+    """Le agrega a cada transacción del ITBI su tipo de transacción y su tipo de inmueble.
+    La usan 05_panel.py (variables de los modelos) y 10_scatter_por_tipo.py (gráficos).
+    `itbi` necesita las columnas naturaleza, desc_uso_iptu, es_compraventa y venta_en_lote_madre."""
+    naturaleza = itbi["naturaleza"].fillna("")
+    uso = itbi["desc_uso_iptu"].fillna("").str.strip()
+    # Tipo de transacción (por el texto, porque un mismo número de código se usa para cosas distintas)
+    itbi["tipo_transaccion"] = np.select(
+        [itbi["es_compraventa"],
+         naturaleza.str.contains(r"Arrematação \(em leilão"),                          # remate judicial o extrajudicial
+         naturaleza.str.contains("inadimplemento|vinculada a processo de execução"),   # el acreedor se queda el inmueble
+         naturaleza.str.contains("Dação em pagamento|Permuta por")],                   # se paga con un inmueble
+        ["Compraventa", "Remate", "Ejecución por deuda", "Dación o permuta"], default="Otras")
+    # Tipo de inmueble. "Obra nueva" va primero: son departamentos nuevos vendidos con el SQL del terreno
+    # (lote madre), así que el IPTU todavía los llama "terreno", "casa", etc.
+    itbi["tipo_inmueble"] = np.select(
+        [itbi["venta_en_lote_madre"],
+         uso.str.match("APARTAMENTO|RESID|CORTI|FLAT RESID|PRÉDIO DE APARTAMENTO"),
+         uso.str.match("GARAGEM"),
+         uso.str.match("TERRENO")],
+        ["Obra nueva", "Vivienda", "Cochera", "Terreno"], default="Comercial y otros")
+    es_comercio = uso.str.match("LOJA|ESCRITÓRIO|PRÉDIO DE ESCRITÓRIO|FLAT DE USO COMERCIAL|HOTEL|POSTO DE SERVIÇO|PRÉDIO COM USO MISTO")
+    itbi["inmueble_4"] = np.select(
+        [itbi["tipo_inmueble"].isin(["Vivienda", "Terreno"]), (itbi["tipo_inmueble"] == "Comercial y otros") & es_comercio],
+        [itbi["tipo_inmueble"], "Comercio"], default="Otro")   # otro: cocheras, industrias, depósitos, obra nueva, etc.
+    # Categorías de los modelos (decidido 2026-12-08): remates y ejecuciones juntos; terrenos y obra nueva en
+    # "otro" (un edificio nuevo genera cientos de ventas juntas y taparía al resto de las viviendas)
+    itbi["transaccion_modelo"] = itbi["tipo_transaccion"].replace({
+        "Remate": "Remate o ejecución", "Ejecución por deuda": "Remate o ejecución", "Dación o permuta": "Otras"})
+    itbi["inmueble_modelo"] = itbi["inmueble_4"].replace({"Terreno": "Otro"})
+    return itbi
+
+
+def sacar_efecto_fijo(valores, celda, anio, periodo=None):
+    """A cada valor le resta el promedio de su celda (efecto fijo clásico, "within") y el efecto de la dummy de 2020.
+    Si se pasa el período, en lugar de la dummy le resta el promedio de toda la ciudad en cada período."""
     desvio = valores - valores.groupby(celda).transform("mean")
-    if trimestre is not None:               # vale porque todas las celdas tienen los mismos trimestres
-        desvio = desvio - desvio.groupby(trimestre).transform("mean")
-    return desvio
+    if periodo is not None:                 # vale porque todas las celdas tienen los mismos períodos
+        return desvio - desvio.groupby(periodo).transform("mean")
+    dummy = (anio == ANIO_DUMMY).astype(float)
+    dummy = dummy - dummy.groupby(celda).transform("mean")
+    return desvio - dummy * (desvio * dummy).sum() / (dummy * dummy).sum()      # lo que no explica la dummy (FWL)
 
 
 def relacion(y, x, celda):

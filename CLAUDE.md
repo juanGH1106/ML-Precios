@@ -38,13 +38,14 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   la naturaleza altamente localizada del crimen y, al ser unidades de igual tamaño, evita depender de
   límites administrativos arbitrarios (reemplaza la idea anterior de área de ponderação / H3 / quadra).
 
-## Nivel temporal: trimestre
-- En uso desde 2026-12-05 (comparación de niveles en `data/A_DISCUTIR.md`, punto 3); semestre como robustez.
-  Los datos limpios guardan la fecha por día y hora, así que se puede cambiar (`NIVEL` en `05_panel.py`).
+## Nivel temporal: semestre (Juan, 2026-12-08; antes era trimestre)
+- El nivel es un solo parámetro: `NIVEL` en `codes/comun.py`. El trimestre queda como robustez
+  (`panel_trimestre.parquet`). Los datos limpios guardan la fecha por día y hora.
 - Cita útil de McMillen, Sarmiento-Barbieri y Singh (2019): *"Given the small size of the geographic
   areas, we aggregate the number of incidents to months to avoid an excess of zero counts."*
-  → Con celdas de 200 m hay muchos ceros; agregar más los reduce, pero deja menos períodos para validar.
-- Abierto: qué hacer con la pandemia 2020–2021 (la propuesta dice: variable indicadora + robustez).
+  → Con celdas de 200 m hay muchos ceros; agregar más los reduce (66% por trimestre, 57% por semestre), pero deja
+  menos períodos para validar.
+- **Pandemia:** dummy de 2020 (`ANIO_DUMMY` en `comun.py`) en los scatters y en los modelos (Juan, 2026-12-08).
 
 ## Convenciones de trabajo
 - Scripts en **Python**, en `codes/`, numerados en el orden en que se corren.
@@ -63,7 +64,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   script (tabla resumen + sección del script + fecha de última actualización).
 - **`data/raw/README.md`** (fuentes, dónde están los crudos, bases descartadas y por qué, ej. OSM) y
   **`data/processed/README.md`** (cada base procesada): actualizarlos al agregar o cambiar una base.
-- **Base final en `data/processed/final/`** (`panel_trimestre.parquet`) con su
+- **Base final en `data/processed/final/`** (`panel_semestre.parquet`) con su
   **`DICCIONARIO.md`**: actualizar el diccionario cada vez que se agrega o cambia una variable.
 - **`data/A_DISCUTIR.md`**: cada problema nuevo encontrado en los datos y cada decisión pendiente va
   ahí, con contexto (qué pasa, por qué importa, opciones). Sirve para discutir con el coautor.
@@ -83,56 +84,59 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   cita de McMillen et al. sobre agregar en el tiempo.
 
 ## DÓNDE QUEDAMOS (2026-12-08) — retomar desde acá
-- **Base final:** `data/processed/final/panel_trimestre.parquet` (celda 200 m × trimestre 2011–2022,
-  1.874.496 filas, 36 columnas) + `DICCIONARIO.md`. La genera `05_panel.py` (nivel = parámetro `NIVEL`).
-  Para entrenar/evaluar: `fila_utilizable == True` (28 trimestres). El panel tiene **todas** las celdas; las
-  vacías se sacan solo en los scatters (Juan, 2026-12-08).
+- **Base final:** `data/processed/final/panel_semestre.parquet` (celda 200 m × semestre 2011–2022, 937.248 filas, 48
+  columnas) + `DICCIONARIO.md`. La genera `05_panel.py`. **Para modelos y scatters: `fila_modelo == True`** (17
+  semestres: pide crimen del semestre y del anterior). El panel tiene **todas** las celdas; las vacías se sacan solo
+  en los scatters (Juan, 2026-12-08).
 - **Scripts:** `00` grilla · `01` crimen · `02` lotes/manzanas · `03` IPTU 2011–2022 (zips bajados a
   mano) · `04` ITBI ubicado (~70% edificio, ~25% lote) · `05` panel · `06`–`07` GeoSampa (solo lo que
   cambia en el tiempo) · `08` mapa de calor y descriptivas · `09` scatter con efecto fijo y con FWL ·
-  `10` scatter por tipo de transacción y de inmueble. Documentación: `codes/README.md`,
-  `data/raw/README.md`, `data/processed/README.md`.
+  `10` scatter por tipo de transacción y de inmueble · `11` modelos (mejor conjunto, Lasso y
+  Ridge). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
 - **Pregunta afinada (Juan, 2026-12-08):** ¿las *variaciones* en las ventas de propiedades formales ayudan a
   predecir las *variaciones* en las denuncias?
-- **Decidido (Azul, 2026-12-05):** trimestre; todo a 200 m (ampliar radio del precio al final); modelos con
+- **Decidido (Azul, 2026-12-05):** todo a 200 m (ampliar radio del precio al final); modelos con
   **efectos fijos de celda** → solo variables auxiliares que cambian en el tiempo; no usar OSM (cambios
   contaminados por esfuerzo de mapeo; motivo en `data/raw/README.md`).
 - **Decidido (Juan, 2026-12-08):**
+  - **Semestres** y **dummy de 2020** en todo. La dummy siempre está en el modelo (no compite en mejor conjunto).
   - Efecto fijo **clásico**: desvíos respecto del promedio de la celda. Para predecir, ese promedio se
     calcula solo con los años de entrenamiento.
-  - Predictora de ventas: las del **trimestre anterior** (`ventas_lag1`), en desvíos. Control:
-    `volumen_ventas_lag1` (precio × cantidad).
   - **Modelo lineal: mejor conjunto** (OLS, todas las combinaciones de las candidatas).
-  - **Candidatas:** crimen del último trimestre; transacciones del trimestre anterior cruzadas {compraventa,
-    remate o ejecución, otras} × {vivienda, comercio, otro}, con sus 6 totales; precio por m² de las viviendas.
-    La obra nueva va en "otro".
-  - **Afuera:** estacionalidad, crimen de las vecinas y variables de entorno (con efectos fijos casi no
-    varían; siguen en el panel, pero los modelos no las usan).
-  - **Lasso y Ridge: ANOTADO, NO HACER hasta que Juan lo pida.** Primero restar las medias de cada celda y
-    después estimar sobre los desvíos, así no se penalizan los efectos fijos.
-- **Propuesto, FALTA QUE JUAN Y AZUL LO CONFIRMEN** (motivos en `data/A_DISCUTIR.md`, punto 10):
-  - **Predicción de referencia, sin modelo:** el promedio de los últimos 4 trimestres de la celda
-    (`crimen_total_ult12m / 4`). Un modelo sirve solo si se equivoca menos que eso.
-  - **Validación en el tiempo:** entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. 2022 guardado
-    para una sola prueba final.
-  - **Sumar el crimen de los últimos 12 meses** a las candidatas (con esa son 18).
-  - **Precio:** mediana por m² de los últimos 12 meses, relativa a la de la ciudad.
+  - **18 candidatas:** crimen del último semestre y del anteúltimo; transacciones del semestre anterior cruzadas
+    {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}, con sus 6 totales; precio por m² de las
+    viviendas (mediana de 12 meses, relativa a la ciudad). La obra nueva y los terrenos van en "otro".
+  - **No perder filas:** en 2011, 2014 y 2018 falta el anteúltimo semestre y se repite el último (criterio de Claude
+    para cumplir con el pedido de Juan; con eso son 17 semestres en vez de 14).
+  - **Predicción de referencia, sin modelo:** el promedio de los últimos dos semestres (`crimen_total_ult12m / 2`).
+  - **Validación en el tiempo:** entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. **2022 guardado**
+    para una sola prueba final: ni los modelos ni los scatters lo cargan.
   - **Estandarizar:** después de restar el promedio de la celda, dividir por el desvío estándar de los años
     de entrenamiento. Igual para todos los modelos (en OLS no cambia nada; en Lasso y Ridge es obligatorio).
-- **Resultado hasta ahora:** sacando el efecto fijo, las ventas del trimestre anterior **no predicen** los
-  delitos (pendiente 0,003; error estándar 0,004). Igual controlando por volumen, por tipo de transacción y
-  por tipo de inmueble. Única pista: relación negativa chica en bloques de 1 km y en logaritmos.
+  - **Afuera:** estacionalidad, crimen de las vecinas y variables de entorno (con efectos fijos casi no
+    varían; siguen en el panel, pero los modelos no las usan).
+  - **Lasso y Ridge** (hechos 2026-12-08): primero se restan las medias de cada celda y después se estima sobre los
+    desvíos, así no se penalizan los efectos fijos. La penalización se elige por el error promedio en las cuatro pruebas.
+- **Resultados (semestres, sin 2022):**
+  - **Mejor conjunto** elige solo las dos variables de crimen, en las cuatro pruebas. **El ITBI no entra** (tampoco
+    en logaritmos ni en trimestres).
+  - **Lasso y Ridge llegan a lo mismo:** Lasso 4,96; Ridge 4,94 (también sin datos inmobiliarios; en trimestres no
+    mejora). El mayor coeficiente inmobiliario es 0,04, contra 1,8 del crimen.
+  - **Error 4,96 contra 5,01 sin modelo, pero el modelo gana solo en 2020.** La dummy casi no cambia nada: solo actúa
+    en la prueba de 2021 (3,814 con dummy, 3,810 sin).
+  - **Scatters:** las ventas del semestre anterior no predicen los delitos (0,004; error 0,005). Por tipo, solo los
+    **terrenos**: −0,12 (0,03). Es una pista: en trimestres no pasa el placebo, y no mejora la predicción.
 - **Hallazgos en los datos:** ventas "en lote madre" desde 2019 (obra nueva con SQL del terreno; marcadas, sin
   precio); coordenadas por defecto en el crimen 2011–2014 (delitos de comisarías del interior; se
   excluyen en `05`); posible cambio de geocodificación del crimen en 2015 (pendiente 8).
-- **Presentación** (`Presentacion/nueva/`, 12 páginas): framework, motivación (mapa), descriptivas, scatter por
-  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, referencias.
+- **Presentación** (`Presentacion/nueva/`, 15 páginas): framework, motivación (mapa), descriptivas, scatter por
+  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, tres de resultados, referencias.
   El mapa y las descriptivas usan todas las celdas.
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
 - **A completar a mano:** verificar fechas de estaciones con `verificado = no`.
-- **Próximo paso:** confirmar lo propuesto y armar `11_modelos.py` (candidatas, predicción de referencia y mejor
-  conjunto). Todavía no hay ningún modelo en el repo.
+- **Próximo paso:** Random Forest y gradient boosting (con y sin ITBI), la prueba final en 2022 y una diapositiva de
+  recomendación. Preguntarle a Juan antes de usar 2022.
 - **Después, si hay tiempo:** medir el cambio de geocodificación de 2015; variables del IPTU que cambian en el
   tiempo (stock, usos, tasa de rotación = ventas / stock); celdas vecinas como robustez.
 

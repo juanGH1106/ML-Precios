@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-08 (`ventas_lag1` y `volumen_ventas` en `05_panel.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-08 (todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -16,12 +16,13 @@ por ejemplo: `python codes/00_grilla.py`.
 | `02_descargar_geosampa.py` | Descarga de GeoSampa (fuente oficial) los lotes fiscales y las manzanas fiscales | conexión a internet | En `data/raw/GeoSampa/`: `lotes_fiscais.gpkg`, `quadras_fiscais.gpkg` | ~20–40 min |
 | `03_iptu.py` | Limpia el catastro del IPTU 2011–2022 (una fila por inmueble, con su nº de condominio) | ZIPs del IPTU bajados a mano de GeoSampa | `iptu/iptu_AAAA.parquet` (uno por año), `iptu/iptu_resumen.csv` | ~20 min |
 | `04_itbi.py` | Limpia las ventas del ITBI 2006–2022 y ubica cada venta en la grilla (edificio → lote → manzana) | `00`, `02`, `03` y los Excel del ITBI | `itbi_ventas.parquet`, `itbi_cobertura_por_anio.csv`, `itbi_ventas_por_celda.csv` | ~10 min (la 1ª vez) |
-| `05_panel.py` | Arma la base final: panel celda × período (trimestre por defecto) con crimen, variables del pasado (crimen, ventas, precio) y variables de GeoSampa | `00`, `01`, `04` (y `07` si existe) | `final/panel_<nivel>.parquet` | ~3 min |
+| `05_panel.py` | Arma la base final: panel celda × período (semestre por defecto) con crimen, variables del pasado (crimen, ventas, precio) y variables de GeoSampa | `00`, `01`, `04` (y `07` si existe) | `final/panel_<nivel>.parquet` | ~3 min |
 | `06_descargar_geosampa_capas.py` | Descarga de GeoSampa las capas auxiliares que cambian en el tiempo (estaciones, corredores, shoppings, parques, favelas, ZEIS, ejes) | conexión a internet | En `data/raw/GeoSampa/capas/`: un `.gpkg` por capa | ~2 min |
 | `07_variables_geosampa.py` | Convierte esas capas en variables por celda × año (medidas al 1 de enero) | `00`, `06` y `data/raw/inauguraciones_estaciones.csv` | `variables_geosampa.parquet` | ~3 min |
 | `08_mapas_calor.py` | Mapa de calor de delitos y compraventas (promedio anual 2011–2022 por celda, escala logarítmica) y estadísticas descriptivas para la presentación | `00`, `05` | En `Presentacion/nueva/figuras/`: `mapa_calor_delitos_ventas.pdf` y `.png` | ~20 s |
-| `09_scatter_efectos_fijos.py` | Dos scatters de delitos contra ventas del trimestre anterior: sacando el efecto fijo de cada celda, y además controlando por el volumen de transacciones (FWL) | `05` | En `Presentacion/nueva/figuras/`: `scatter_efectos_fijos` y `scatter_fwl_volumen` (`.pdf` y `.png`) | ~20 s |
+| `09_scatter_efectos_fijos.py` | Dos scatters de delitos contra ventas del semestre anterior: sacando el efecto fijo de cada celda y la dummy de 2020, y además controlando por el volumen de transacciones (FWL) | `05` | En `Presentacion/nueva/figuras/`: `scatter_efectos_fijos` y `scatter_fwl_volumen` (`.pdf` y `.png`) | ~20 s |
 | `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…); viviendas por transacción y remates por inmueble | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion`, `scatter_tipo_inmueble`, `scatter_vivienda_por_transaccion` y `scatter_remate_por_inmueble` (`.pdf` y `.png`) | ~30 s |
+| `11_modelos.py` | Elige el mejor modelo lineal: mejor conjunto (todas las combinaciones de 18 variables), Lasso y Ridge, comparados con una predicción sin modelo | `05` (o nada: el panel está en git) | En `modelos/`: `comparacion`, `mejor_conjunto`, `lasso_ridge` y `coeficientes` (`_semestre.csv`). Figuras `mejor_conjunto_semestre` y `lasso_ridge_semestre` | ~20 s |
 
 ---
 
@@ -31,11 +32,14 @@ Tiene lo que comparten todos los scripts, para que no haya diferencias entre bas
   de los crudos grandes (`CARPETA_SPSAFE`, `CARPETA_ITBI`, `CARPETA_GEOSAMPA`, `CARPETA_IPTU_ZIPS`,
   `CARPETA_CAPAS`). Son relativas a la raíz del repo: el código corre igual en cualquier compu.
   **Ninguna ruta se escribe en los scripts**: si un archivo cambia de lugar, se cambia acá.
+- **Tiempo:** `NIVEL` (semestre; para probar con trimestres se cambia acá y se corren 05, 09, 10 y 11), `ANIO_DUMMY`
+  (2020) y `ANIO_GUARDADO` (2022). `PANEL` es la base final de ese nivel.
 - **Parámetros de la grilla:** tamaño de celda (`TAMANIO_CELDA = 200` metros) y proyección en metros
   (`CRS_METROS = 31983`, SIRGAS 2000 / UTM 23S).
 - **`coordenadas_a_celda(x, y)`**: dice en qué columna y fila de la grilla cae un punto en metros.
 - **`id_celda(col, fila)`**: arma el identificador de la celda (ej. `c1645_f36945`).
-- **`sacar_efecto_fijo`** y **`relacion`**: restan el promedio de cada celda y calculan la pendiente, su error
+- **`clasificar_itbi`**: le pone a cada transacción su tipo de transacción y de inmueble (la usan `05` y `10`).
+- **`sacar_efecto_fijo`** y **`relacion`**: restan el promedio de cada celda y el efecto de la dummy de 2020, y calculan la pendiente, su error
   estándar y la correlación (las usan `09` y `10`).
 
 Si se cambia el tamaño de la celda acá, hay que volver a correr todos los scripts.
@@ -152,9 +156,9 @@ y el año salen del nombre de cada hoja).
 Desde 2019 sube "manzana" (33% en 2022), casi todo por las ventas en lote madre.
 
 ## `05_panel.py`
-Arma la base final: **una fila por celda × período**. El nivel temporal es un parámetro (`NIVEL`, al
-principio del script: `mes`, `trimestre`, `semestre` o `anio`); por defecto **trimestre**.
-Con trimestre: 39.052 celdas × 48 trimestres = 1.874.496 filas.
+Arma la base final: **una fila por celda × período**. El nivel temporal es un parámetro (`NIVEL`, en
+`comun.py`: `mes`, `trimestre`, `semestre` o `anio`); por defecto **semestre** (decidido 2026-12-08).
+Con semestre: 39.052 celdas × 24 semestres = 937.248 filas.
 1. **Esqueleto:** todas las celdas × todos los períodos 2011–2022 (también las celdas sin nada → cero).
 2. **Crimen del período** (lo que se predice):
    - Se excluyen las **coordenadas por defecto**: puntos exactos con 100 o más delitos y al menos 40%
@@ -168,18 +172,21 @@ Con trimestre: 39.052 celdas × 48 trimestres = 1.874.496 filas.
 4. **Variables para predecir: solo el pasado** (períodos t-1, t-2…; nunca el período t):
    - Crimen: `crimen_total_lag1` (período anterior), `crimen_total_lag_anio` (mismo período del año
      anterior), `crimen_total_ult12m` (suma de los últimos 12 meses; vacío si la ventana toca 2013/2017).
-   - Ventas: `ventas_lag1` (período anterior; **predictora principal**), `volumen_ventas_lag1` (control), `ventas_ult12m`, `ventas_reventa_ult12m`, `ventas_obra_nueva_ult12m`,
+   - Ventas: `ventas_lag1` (período anterior), `volumen_ventas_lag1` (control), `ventas_ult12m`, `ventas_reventa_ult12m`, `ventas_obra_nueva_ult12m`,
      `ventas_cambio_ult12m` (últimos 12 meses menos los 12 anteriores).
    - Precio: `log_precio_m2_mediana_ult12m` = mediana del log del precio por m² de las **reventas**
      de los últimos 12 meses (se descarta el 1% más bajo y más alto de cada año);
      `n_precios_ult12m` = cuántas ventas entran en esa mediana.
    La ventana se cambia con `VENTANA_MESES`.
+   - **Para los modelos (decidido 2026-12-08):** `crimen_total_lag2` (dos períodos atrás); transacciones del período
+     anterior en 9 columnas, {compraventa, remate, otras} × {vivienda, comercio, otro}; y
+     `precio_vivienda_rel_ult12m`, el precio por m² de las viviendas relativo a la ciudad. Usan también el ITBI de 2010.
 5. **Variables de GeoSampa** (si existe `variables_geosampa.parquet`): se pegan por celda y año.
-6. **Indicadoras:** `pandemia` (2020–2021) y `fila_utilizable` (hay crimen actual y crimen pasado
-   completo → sirve para entrenar y evaluar).
+6. **Indicadoras:** `pandemia` (2020–2021), `fila_modelo` (hay crimen actual y del período anterior:
+   **la usan los modelos y los scatters**) y `fila_utilizable` (hay crimen de los 12 meses anteriores; ya no se usa).
 
-**Resultado con trimestre:** 1.093.456 filas utilizables (28 trimestres). 2014 y 2018 no son
-utilizables con la ventana de 12 meses porque tocan 2013 y 2017. Hay precio en ~30–35% de las celdas.
+**Resultado con semestre:** `fila_modelo` tiene 663.884 filas (17 semestres). Exigiendo 12 meses serían 14: se
+perderían 2011, 2014 y 2018 enteros. Hay precio en ~30–35% de las celdas.
 
 ## `06_descargar_geosampa_capas.py`
 Descarga de GeoSampa (mismo servidor que `02`) **solo las capas que cambian en el tiempo**, porque
@@ -230,39 +237,62 @@ la Sé; el centro del 1% con más ventas queda a 4,4 km hacia el sudoeste (solo 
 
 ## `09_scatter_efectos_fijos.py`
 Responde: cuando en una celda se vende más que lo habitual, ¿después hay más denuncias que lo habitual?
-1. Usa las 18.782 celdas que alguna vez tuvieron delitos y ventas, en los 28 trimestres utilizables.
-2. **Saca el efecto fijo:** a los delitos del trimestre y a las ventas del trimestre anterior les
-   resta el promedio de la propia celda.
+1. Usa las 18.655 celdas que alguna vez tuvieron delitos y ventas, en los 15 semestres de los modelos (sin 2022).
+2. **Saca el efecto fijo:** a los delitos del semestre y a las ventas del semestre anterior les
+   resta el promedio de la propia celda y el efecto de la dummy de 2020.
 3. Dibuja una muestra de 20.000 puntos, los promedios de 20 grupos de igual tamaño y la recta (los
    promedios y la recta usan todas las observaciones).
 4. **Segundo gráfico (FWL):** a los delitos de hoy y a las ventas de ayer les saca también lo que explica
-   el volumen del trimestre anterior (`volumen_ventas_lag1`) y grafica los residuos. La pendiente es igual
+   el volumen del semestre anterior (`volumen_ventas_lag1`) y grafica los residuos. La pendiente es igual
    al coeficiente de las ventas en la regresión completa (el script lo comprueba).
-5. Imprime la pendiente y pruebas: con efecto de trimestre, sin extremos, en logaritmos y en bloques de 1 km.
+5. Imprime la pendiente y pruebas: con efecto de semestre, sin extremos, en logaritmos y en bloques de 1 km.
 
-**Resultado:** la correlación es 0,07 sin sacar el efecto fijo y **0,00** al sacarlo. En bloques de 1 km y
-en logaritmos aparece una relación negativa chica (pendiente −0,05; −0,03 con efecto de trimestre).
-Controlando por el volumen, la pendiente también es cero (−0,0007, error estándar 0,0047).
+**Resultado:** la correlación es 0,10 sin sacar el efecto fijo y **0,00** al sacarlo (pendiente 0,004; error estándar
+0,005). En bloques de 1 km y en logaritmos aparece una relación negativa chica (−0,04; −0,03 con efecto de semestre).
+Controlando por el volumen, la pendiente también es cero (0,0001; 0,0066).
 
 ## `10_scatter_por_tipo.py`
-Igual que `09` (mismas celdas y trimestres, efecto fijo de celda, transacciones del trimestre anterior),
+Igual que `09` (mismas celdas y semestres, efecto fijo de celda y dummy de 2020, transacciones del semestre anterior),
 pero con un panel y un color por tipo. El último panel compara las pendientes (IC 95%).
 1. **Tipo de transacción** (por el texto de `naturaleza`): compraventa · remate (*arrematação*) · ejecución por
    deuda (*resolução da alienação fiduciária por inadimplemento* y *adjudicação* en procesos de cobro) ·
    dación en pago o permuta · otras.
 2. **Tipo de inmueble** (solo compraventas, por `desc_uso_iptu`): vivienda · obra nueva (ventas en lote madre:
    van aparte porque el IPTU todavía las llama "terreno") · cochera · terreno · comercial y otros.
-3. Cada panel dibuja una muestra: hasta 3.000 trimestres con transacciones de ese tipo y 3.000 sin.
+3. Cada panel dibuja una muestra: hasta 3.000 observaciones con transacciones de ese tipo y 3.000 sin.
    Las rectas usan todos los datos.
 4. **Cruces, en un solo plot con colores:** viviendas por transacción (compraventa, remate, otro) y remates por
-   inmueble (vivienda, comercio, terreno, otro). Puntos: hasta 1.500 trimestres con transacciones por color,
+   inmueble (vivienda, comercio, terreno, otro). Puntos: hasta 1.500 observaciones con transacciones por color,
    con un poco de ruido horizontal (solo en el dibujo) para que no se apilen.
    "Otro" en remates: cocheras, industrias, depósitos, etc.
-5. Imprime el cuadro de la diapositiva "Paso 2: 18 variables candidatas", con las categorías que van a usar
+5. Imprime el cuadro de la diapositiva "Paso 2: 18 variables candidatas", con las categorías que usan
    los modelos (remates y ejecuciones juntos; obra nueva en "otro").
 
-**Resultado:** ningún tipo predice los delitos de forma robusta. El remate da −0,18 (error estándar 0,09), pero
-se va a cero (−0,005) al sacar los trimestres con delitos extremos.
-En los cruces, las viviendas no predicen con ningún tipo de transacción. Los remates de comercios dan −0,72
-(error 0,30), pero 5 celdas explican el 64% del resultado y los remates del trimestre *siguiente* dan casi lo
-mismo (−0,67): no anticipan los delitos.
+**Resultado (semestres, 2011–2021):** ningún tipo de transacción predice los delitos de forma robusta. El remate da
+−0,55 (error estándar 0,29), pero −0,04 sin los delitos extremos.
+Por inmueble, solo los **terrenos**: −0,12 (0,03). Aguanta sin extremos, con errores por zona de 2 km y controlando por
+crimen pasado, y las ventas del semestre *siguiente* no muestran relación (−0,03; 0,03). Pero **en trimestres no es
+robusto:** −0,04 (0,02), y las ventas del trimestre siguiente dan lo mismo. Tampoco mejora la predicción.
+
+## `11_modelos.py`
+Busca el mejor modelo lineal para predecir los delitos del próximo semestre. Hace los pasos 1 a 5 de la diapositiva
+"¿Cómo elegimos el mejor modelo?". Los árboles todavía no están. Necesita `scikit-learn`.
+1. **Candidatas (18):** crimen del último semestre y del anteúltimo (si cae en un año sin datos, se repite el último, así
+   no se pierden filas), transacciones del semestre anterior por tipo (9 cruces y 6 totales) y precio de la vivienda.
+2. **Preparación:** a cada variable le resta el promedio de su celda (efecto fijo) y el efecto de la dummy de 2020, y la
+   divide por su desvío estándar. Todo se calcula solo con los años de entrenamiento.
+3. **Mejor conjunto:** prueba todas las combinaciones con OLS. Para cada tamaño se queda con la mejor en el
+   entrenamiento, y elige el tamaño con menor error promedio en 2016, 2019, 2020 y 2021 (siempre entrenando con los
+   años anteriores). De las 262 mil combinaciones, 95 mil repiten información (un total y todas sus partes): se saltean.
+4. **Lasso y Ridge,** con las mismas variables ya preparadas (sin efecto fijo y estandarizadas). Prueba 121 penalizaciones y
+   elige la de menor error promedio en las cuatro pruebas. También los corre solo con crimen pasado, para comparar.
+5. **Comparación** con dos predicciones sin modelo (promedio de los últimos 12 meses y repetir el último semestre) y con
+   el efecto fijo solo. Dos medidas: el error y qué parte de los delitos cae en el 5% de celdas con más riesgo previsto.
+
+**2022 no se carga:** queda guardado para una sola prueba final.
+**La dummy de 2020** siempre está en el modelo, pero solo actúa cuando 2020 está en el entrenamiento (prueba 2021). Para
+predecir el propio 2020 no sirve: en los años anteriores siempre vale cero.
+
+**Resultado:** mejor conjunto elige solo las dos variables de crimen, en las cuatro pruebas. El ITBI no entra. El error es
+4,96 contra 5,01 de la predicción sin modelo, pero le gana solo en 2020. En trimestres elige lo mismo (2,960 contra 2,955).
+Lasso da 4,96 y Ridge 4,94 (también sin datos inmobiliarios). En trimestres ninguno de los dos mejora.

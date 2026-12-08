@@ -56,7 +56,7 @@
 \begin{frame}{Framework}
   \begin{itemize}
     \item La delincuencia tiene grandes impactos en el crecimiento de los barrios, la segregación racial y el valor de la vivienda (Morenoff y Sampson, 1997; Pope y Pope, 2012; Twinam, 2017). 
-    \item Sampson et al. (1997): la concentración de la pobreza y la inestabilidad residencial correlacionan con crimenes violentos por falta de \textit{eficacia colectiva} (falta de cohesión y control social informal). $\rightarrow$ ¿Aumento de rotación puedeaumentar el crimen?
+    \item Sampson et al. (1997): la concentración de la pobreza y la inestabilidad residencial correlacionan con crímenes violentos por falta de \textit{eficacia colectiva} (falta de cohesión y control social informal). $\rightarrow$ ¿Aumento de rotación puede aumentar el crimen?
     \item Jacobs (1961): La forma urbana puede moldear el tránsito peatonal y el tejido social de los barrios $\rightarrow$ ¿Puede contribuir al control de la delincuencia?
     \begin{itemize}
         \item Por ejemplo: los parques poco frecuentados y peligrosos terminan extendiendo sus peligros a zonas aledañas, de modo que las calles situadas junto a dichos parques terminan siendo consideradas también lugares peligrosos.\footnote{De hecho, Albouy et al. (2020) muestran que hay complementariedades entre los parques y la seguridad. Los parques peligrosos, en vez de aumentar el precio de las viviendas, lo bajan.}
@@ -68,7 +68,7 @@
   \begin{itemize}
     \item Twinam (2017): While popular in practice, these ideas surrounding the relationship between land use and crime have received insufficient empirical scrutiny $\rightarrow$ Se refiere a evidencia causal, pero tenemos margen a explotar.
     \begin{itemize}
-        \item Ellen et al. (2013): La tasa de de vacancia genera un aumento generalizado del crimen en el barrio.
+        \item Ellen et al. (2013): La tasa de vacancia genera un aumento generalizado del crimen en el barrio.
     \end{itemize}
     \item Curci y Masera (2025): el crimen violento expulsa población del centro de las ciudades hacia los suburbios. 
     \begin{itemize}
@@ -153,7 +153,7 @@
   \raggedright\footnotesize
   \textbf{Ningún tipo anticipa los delitos de forma robusta.} La de los remates desaparece sin los valores extremos.
   \par\vspace{0.2em}
-  \nota{\scriptsize Desvíos del promedio de la celda (en transacciones, el promedio de ese tipo). 18.782 celdas con delitos y ventas, 28 trimestres. Puntos: una muestra; rectas: todos los datos. Errores agrupados por celda.\par}
+  \nota{\scriptsize Desvíos del promedio de la celda (en transacciones, el promedio de ese tipo), con dummy de 2020. 18.655 celdas con delitos y ventas, 15 semestres (2011--2021). Puntos: una muestra; rectas: todos los datos. Errores agrupados por celda.\par}
 \end{frame}
 
 \begin{frame}{Delitos y ventas pasadas, por tipo de inmueble}
@@ -161,31 +161,31 @@
   \includegraphics[width=0.96\textwidth]{figuras/scatter_tipo_inmueble.pdf}
   \par\vspace{0.2em}
   \raggedright\footnotesize
-  \textbf{Tampoco por tipo de inmueble.} La pendiente más marcada es la de terrenos, pero no es significativa al 5\%.
+  \textbf{Solo los terrenos:} 0,12 delitos menos por cada venta de más. Es una pista: en trimestres no es robusta.
   \par\vspace{0.2em}
   \nota{\scriptsize Solo compraventas. Obra nueva: departamentos nuevos registrados con el número fiscal del terreno. Misma muestra y desvíos que la diapositiva anterior.\par}
 \end{frame}
 
 % Estrategia para elegir el modelo --------------------
-% Al avanzar, pasar los pasos de "Vamos a hacer" a "Estamos haciendo" (la numeración sigue en el segundo bloque).
+% Al avanzar, pasar los pasos de "Vamos a hacer" a "Ya hicimos" (la numeración sigue en el segundo bloque).
 \begin{frame}{¿Cómo elegimos el mejor modelo?}
   \small
   \begin{columns}[t]
     \begin{column}{0.49\textwidth}
-      \begin{block}{Estamos haciendo}
+      \begin{block}{Ya hicimos}
         \begin{enumerate}
-          \item \textbf{Predecir sin modelo, para comparar:} el promedio de los últimos 4 trimestres de la celda. Si un modelo no le gana, no sirve.
+          \item \textbf{Predecir sin modelo, para comparar:} el promedio de los últimos dos semestres de la celda. Si un modelo no le gana, no sirve.
           \item \textbf{Armar las candidatas:} 18 variables de crimen pasado, transacciones y precio.
-          \item \textbf{Preparar los datos:} restar el promedio de cada celda (efecto fijo) y estandarizar.
-          \item \textbf{Mejor conjunto (OLS):} probar las 262 mil combinaciones.
+          \item \textbf{Preparar los datos:} restar el promedio de cada celda (efecto fijo), sumar una dummy de 2020 y estandarizar.
+          \item \textbf{Mejor conjunto:} 262 mil combinaciones.
+          \item \textbf{Lasso y Ridge,} con las mismas variables.
         \end{enumerate}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{block}{Vamos a hacer}
         \begin{enumerate}
-          \setcounter{enumi}{4}
-          \item \textbf{Lasso y Ridge,} con las mismas variables y los mismos años.
+          \setcounter{enumi}{5}
           \item \textbf{Random Forest y gradient boosting,} por si la relación no es lineal.
           \item \textbf{Con y sin datos inmobiliarios:} ¿baja el error? ¿elegimos mejor el 5\% de celdas con más delitos?
           \item \textbf{Examen final:} probar en 2022, una sola vez.
@@ -202,9 +202,9 @@
 \begin{frame}{Paso 2: 18 variables candidatas}
   \small
   \begin{itemize}
-    \item \textbf{Crimen pasado (2):} último trimestre y últimos 12 meses.
-    \item \textbf{Transacciones del trimestre anterior (15):} las 9 combinaciones del cuadro y sus 6 totales.
-    \item \textbf{Precio (1):} por m$^2$ de las viviendas.
+    \item \textbf{Crimen pasado (2):} último semestre y anteúltimo.
+    \item \textbf{Transacciones del semestre anterior (15):} las 9 combinaciones del cuadro y sus 6 totales.
+    \item \textbf{Precio (1):} por m$^2$ de las viviendas en los últimos 12 meses, relativo a la ciudad.
   \end{itemize}
   \vspace{0.6em}
   \centering
@@ -227,21 +227,21 @@
 
 \begin{frame}{Validación: entrenar con el pasado, probar en el futuro}
   \centering
-  \begin{tikzpicture}[x=1.5cm, y=0.68cm, font=\scriptsize]
-    % Columnas: los años que se pueden usar
-    \foreach \a [count=\i] in {2012, 2015, 2016, 2019, 2020, 2021, 2022}
+  \begin{tikzpicture}[x=1.2cm, y=0.68cm, font=\scriptsize]
+    % Columnas: los años que se pueden usar (* = solo el segundo semestre)
+    \foreach \a [count=\i] in {2011*, 2012, 2014*, 2015, 2016, 2018*, 2019, 2020, 2021, 2022}
       \node[font=\small\bfseries] at (\i, 1) {\a};
     % Filas: nombre / hasta qué columna entrena / en qué columna prueba
-    \foreach \n/\t/\v [count=\f from 0] in {Prueba 1/2/3, Prueba 2/3/4, Prueba 3/4/5, Prueba 4/5/6, Examen final/6/7} {
+    \foreach \n/\t/\v [count=\f from 0] in {Prueba 1/4/5, Prueba 2/6/7, Prueba 3/7/8, Prueba 4/8/9, Examen final/9/10} {
       \node[anchor=east, font=\small] at (0.45, -\f) {\n};
-      \foreach \i in {1,...,7} {
+      \foreach \i in {1,...,10} {
         \ifnum\i>\t
           \ifnum\i=\v
             \fill[acento] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
             \node[white, font=\scriptsize\bfseries] at (\i, -\f) {probar};
           \else
             \fill[gris!15] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
-            \ifnum\i=7 \node[gris] at (\i, -\f) {guardado}; \fi
+            \ifnum\i=10 \node[gris] at (\i, -\f) {guardar}; \fi
           \fi
         \else
           \fill[azul!80] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
@@ -257,7 +257,56 @@
     \item No partimos al azar: el modelo vería el futuro de cada celda y parecería mejor de lo que es.
   \end{itemize}
   \vspace{0.2em}
-  \nota{\scriptsize Sin 2011, 2013, 2014, 2017 ni 2018: el crimen está incompleto o faltan los 12 meses anteriores.\par}
+  \nota{\scriptsize Sin 2013 ni 2017: crimen incompleto. * Solo el segundo semestre, porque hace falta el semestre anterior.\par}
+\end{frame}
+
+% Resultados -------------------------------------------
+% Figuras y números de las tres diapositivas que siguen: codes/11_modelos.py
+\begin{frame}{Resultado: el mejor modelo usa solo crimen pasado}
+  \centering
+  \includegraphics[width=0.83\textwidth]{figuras/mejor_conjunto_semestre.pdf}
+  \par\vspace{0.4em}
+  \raggedright\small
+  En las cuatro pruebas elige lo mismo: \textbf{los delitos del último semestre y del anteúltimo.}
+  \par\vspace{0.4em}
+  \nota{\scriptsize Error: raíz del error cuadrático medio, en delitos por celda y semestre. Para cada tamaño, la mejor combinación en el entrenamiento. Sin modelo: el promedio de los últimos dos semestres. Con más de 12 variables se repite información.\par}
+\end{frame}
+
+\begin{frame}{Resultado: Lasso y Ridge llegan a lo mismo}
+  \centering
+  \includegraphics[width=0.9\textwidth]{figuras/lasso_ridge_semestre.pdf}
+  \par\vspace{0.3em}
+  \raggedright\small
+  \textbf{Todo el peso queda en el crimen pasado.} Sin datos inmobiliarios, Ridge también da 4,94.
+  \par\vspace{0.3em}
+  \nota{\scriptsize Primero restamos el promedio de cada celda y estandarizamos; después penalizamos. Así no se penalizan los efectos fijos. Elegimos la penalización con menor error promedio. Coeficientes estimados con datos hasta 2021.\par}
+\end{frame}
+
+\begin{frame}{Resultado: ¿le ganamos a no usar un modelo?}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+                                  & \multicolumn{5}{c}{Error en cada prueba} & Delitos en el \\
+    \cmidrule(lr){2-6}
+                                  & 2016 & 2019 & 2020 & 2021 & Promedio & 5\% de celdas \\
+    \midrule
+    Sin modelo                    & \textbf{4,02} & \textbf{6,45} & 5,76 & \textbf{3,80} & 5,01 & \textbf{41,8\%} \\
+    Solo efecto fijo              & 5,52 & 8,27 & 5,35 & 4,83 & 5,99 & 39,5\% \\
+    Mejor conjunto: crimen pasado & 4,11 & 6,67 & 5,26 & 3,81 & 4,96 & 41,5\% \\
+    OLS con las 18 candidatas     & 4,11 & 6,67 & 5,26 & 3,82 & 4,96 & 41,5\% \\
+    Lasso                         & 4,11 & 6,67 & 5,26 & 3,82 & 4,96 & 41,5\% \\
+    Ridge                         & 4,15 & 6,64 & \textbf{5,14} & 3,84 & \textbf{4,94} & 41,5\% \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{1.2em}
+  \raggedright
+  \begin{itemize}
+    \item \textbf{Solo en 2020.} En los otros años alcanza con mirar los delitos del último año.
+    \item \textbf{Los datos inmobiliarios no bajan el error.}
+  \end{itemize}
+  \vspace{0.6em}
+  \nota{\scriptsize En negrita, el mejor. Última columna: parte de los delitos que ocurre en el 5\% de celdas con más riesgo previsto; acertando perfecto sería 46\%. La dummy de 2020 solo puede actuar al predecir 2021, y el error queda igual (3,81).\par}
 \end{frame}
 
 % Referencias ----------------------------------------
