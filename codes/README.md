@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-08 (todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -22,7 +22,10 @@ por ejemplo: `python codes/00_grilla.py`.
 | `08_mapas_calor.py` | Mapa de calor de delitos y compraventas (promedio anual 2011–2022 por celda, escala logarítmica) y estadísticas descriptivas para la presentación | `00`, `05` | En `Presentacion/nueva/figuras/`: `mapa_calor_delitos_ventas.pdf` y `.png` | ~20 s |
 | `09_scatter_efectos_fijos.py` | Dos scatters de delitos contra ventas del semestre anterior: sacando el efecto fijo de cada celda y la dummy de 2020, y además controlando por el volumen de transacciones (FWL) | `05` | En `Presentacion/nueva/figuras/`: `scatter_efectos_fijos` y `scatter_fwl_volumen` (`.pdf` y `.png`) | ~20 s |
 | `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…); viviendas por transacción y remates por inmueble | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion`, `scatter_tipo_inmueble`, `scatter_vivienda_por_transaccion` y `scatter_remate_por_inmueble` (`.pdf` y `.png`) | ~30 s |
-| `11_modelos.py` | Elige el mejor modelo lineal: mejor conjunto (todas las combinaciones de 18 variables), Lasso y Ridge, comparados con una predicción sin modelo | `05` (o nada: el panel está en git) | En `modelos/`: `comparacion`, `mejor_conjunto`, `lasso_ridge` y `coeficientes` (`_semestre.csv`). Figuras `mejor_conjunto_semestre` y `lasso_ridge_semestre` | ~20 s |
+| `11_modelos.py` | Elige el mejor modelo lineal: mejor conjunto, Lasso y Ridge con 56 candidatas, comparados con una predicción sin modelo | `05` (o nada: el panel está en git) | En `modelos/`: `comparacion`, `mejor_conjunto`, `lasso_ridge` y `coeficientes` (`_semestre.csv`). Figuras `mejor_conjunto_semestre` y `lasso_ridge_semestre` | ~40 s |
+| `12_mineria_itbi.py` | Data mining: prueba de a una las 54 variables del ITBI para ver si alguna se relaciona con los delitos del semestre siguiente | `05` (o nada: el panel está en git) | `modelos/mineria_itbi_semestre.csv` y la figura `mineria_itbi_semestre` | ~20 s |
+| `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo) | — | — | — |
+| `13_arboles.py` | Random Forest y gradient boosting, con y sin datos inmobiliarios | `11` | `modelos/arboles_semestre.csv`, `modelos/arboles_configuraciones_semestre.csv` y la figura `con_y_sin_itbi_semestre` | ~50 min |
 
 ---
 
@@ -38,6 +41,7 @@ Tiene lo que comparten todos los scripts, para que no haya diferencias entre bas
   (`CRS_METROS = 31983`, SIRGAS 2000 / UTM 23S).
 - **`coordenadas_a_celda(x, y)`**: dice en qué columna y fila de la grilla cae un punto en metros.
 - **`id_celda(col, fila)`**: arma el identificador de la celda (ej. `c1645_f36945`).
+- **`DICCIONARIO_ITBI`**: nombres y grupos de las 38 variables del diccionario ampliado.
 - **`clasificar_itbi`**: le pone a cada transacción su tipo de transacción y de inmueble (la usan `05` y `10`).
 - **`sacar_efecto_fijo`** y **`relacion`**: restan el promedio de cada celda y el efecto de la dummy de 2020, y calculan la pendiente, su error
   estándar y la correlación (las usan `09` y `10`).
@@ -181,6 +185,8 @@ Con semestre: 39.052 celdas × 24 semestres = 937.248 filas.
    - **Para los modelos (decidido 2026-12-08):** `crimen_total_lag2` (dos períodos atrás); transacciones del período
      anterior en 9 columnas, {compraventa, remate, otras} × {vivienda, comercio, otro}; y
      `precio_vivienda_rel_ult12m`, el precio por m² de las viviendas relativo a la ciudad. Usan también el ITBI de 2010.
+   - **Diccionario ampliado del ITBI** (Paso 5f): 38 variables del período anterior, `itbi_..._lag1`: crédito, precio, tipo de
+     transacción, de inmueble y de vivienda, y operación. Las describe `final/DICCIONARIO.md`.
 5. **Variables de GeoSampa** (si existe `variables_geosampa.parquet`): se pegan por celda y año.
 6. **Indicadoras:** `pandemia` (2020–2021), `fila_modelo` (hay crimen actual y del período anterior:
    **la usan los modelos y los scatters**) y `fila_utilizable` (hay crimen de los 12 meses anteriores; ya no se usa).
@@ -276,14 +282,16 @@ robusto:** −0,04 (0,02), y las ventas del trimestre siguiente dan lo mismo. Ta
 
 ## `11_modelos.py`
 Busca el mejor modelo lineal para predecir los delitos del próximo semestre. Hace los pasos 1 a 5 de la diapositiva
-"¿Cómo elegimos el mejor modelo?". Los árboles todavía no están. Necesita `scikit-learn`.
-1. **Candidatas (18):** crimen del último semestre y del anteúltimo (si cae en un año sin datos, se repite el último, así
-   no se pierden filas), transacciones del semestre anterior por tipo (9 cruces y 6 totales) y precio de la vivienda.
+"¿Cómo elegimos el mejor modelo?". Los árboles están en `13_arboles.py`. Necesita `scikit-learn`.
+1. **Candidatas (56):** crimen del último semestre y del anteúltimo (si cae en un año sin datos, se repite el último, así
+   no se pierden filas), y 54 del ITBI: transacciones por tipo (9 cruces y 6 totales), precio de la
+   vivienda y las 38 del diccionario ampliado.
 2. **Preparación:** a cada variable le resta el promedio de su celda (efecto fijo) y el efecto de la dummy de 2020, y la
    divide por su desvío estándar. Todo se calcula solo con los años de entrenamiento.
-3. **Mejor conjunto:** prueba todas las combinaciones con OLS. Para cada tamaño se queda con la mejor en el
+3. **Mejor conjunto:** con 56 candidatas hay 2⁵⁶ combinaciones. Primero filtra las 16 variables del ITBI que más explican los
+   delitos del entrenamiento, descontado el crimen pasado; después prueba las 262 mil combinaciones con OLS. Para cada tamaño se queda con la mejor en el
    entrenamiento, y elige el tamaño con menor error promedio en 2016, 2019, 2020 y 2021 (siempre entrenando con los
-   años anteriores). De las 262 mil combinaciones, 95 mil repiten información (un total y todas sus partes): se saltean.
+   años anteriores). Las combinaciones que repiten información (un total y todas sus partes) se saltean.
 4. **Lasso y Ridge,** con las mismas variables ya preparadas (sin efecto fijo y estandarizadas). Prueba 121 penalizaciones y
    elige la de menor error promedio en las cuatro pruebas. También los corre solo con crimen pasado, para comparar.
 5. **Comparación** con dos predicciones sin modelo (promedio de los últimos 12 meses y repetir el último semestre) y con
@@ -295,4 +303,33 @@ predecir el propio 2020 no sirve: en los años anteriores siempre vale cero.
 
 **Resultado:** mejor conjunto elige solo las dos variables de crimen, en las cuatro pruebas. El ITBI no entra. El error es
 4,96 contra 5,01 de la predicción sin modelo, pero le gana solo en 2020. En trimestres elige lo mismo (2,960 contra 2,955).
-Lasso da 4,96 y Ridge 4,94 (también sin datos inmobiliarios). En trimestres ninguno de los dos mejora.
+Lasso da 4,97 y Ridge 4,95 (4,94 sin datos inmobiliarios). OLS con las 56 candidatas: 4,98. Sumar las dos variables
+significativas de `12` no cambia el error.
+
+## `12_mineria_itbi.py`
+Data mining: ¿alguna de las 54 variables del ITBI se relaciona con los delitos del semestre siguiente? Prueba cada una por
+separado, con efecto fijo de celda, dummy de 2020 y crimen pasado. Errores agrupados por zonas de 2 km.
+
+**El riesgo:** probando 54 variables, unas 3 dan "significativas" por casualidad. Por eso una variable **pasa** solo si:
+1. supera un límite más exigente (Bonferroni: t de 3,3 en vez de 1,96);
+2. aparece con el mismo signo en las dos mitades de la ciudad (zonas al azar);
+3. aguanta con un efecto por semestre y sin el 1% de delitos más extremos de cada lado;
+4. pasa el placebo: lo que se vende en el semestre *siguiente* no se relaciona con los delitos de hoy.
+
+**Resultado:** pasan 2 de 54. **Ventas de viviendas de calidad alta:** +0,028 delitos por venta (t = 3,4). **Terrenos:** −0,082
+(t = −3,9). En trimestres solo se repite la primera (t = 3,7). El crédito no muestra ninguna relación. Agrupando los errores
+por zona y semestre a la vez, t = 2,4 y −2,8 (en trimestres, calidad alta 3,6).
+
+## `13_arboles.py`
+Random Forest y gradient boosting, por si la relación no es lineal. Todo lo demás es igual que en `11` (está en
+`comun_modelos.py`): mismas filas, 56 variables, efecto fijo, dummy de 2020, años de prueba y medidas. No usa 2022.
+1. **Tres versiones de cada modelo:** con datos inmobiliarios, solo con crimen pasado y con los datos inmobiliarios
+   **mezclados al azar** (placebo). El placebo sirve porque un árbol con muchas variables es más "cauto", y eso solo ya puede
+   bajar el error.
+2. **Configuración:** la de menor error promedio en las cuatro pruebas (tamaño de las hojas en Random Forest; profundidad y
+   cantidad de árboles en gradient boosting). El modelo final promedia 3 corridas.
+3. **Gradient boosting clásico, con valores exactos.** La versión rápida (`HistGradientBoosting`) agrupa cada variable en 255
+   tramos y pone todas las celdas con muchísimos delitos en el mismo: acá da un error de 5,2.
+
+**Resultado:** gradient boosting 4,94 (con y sin datos inmobiliarios); Random Forest 4,96 con y **4,93 sin**, el menor de
+todos. Con los datos mezclados da casi lo mismo. Entre corridas el error cambia hasta 0,05: los modelos están empatados.

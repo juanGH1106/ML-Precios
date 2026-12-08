@@ -12,9 +12,12 @@
 | `final/panel_trimestre.parquet` | La misma base por trimestre (robustez) | celda × trimestre | 1.874.496 | `05_panel.py` |
 | `final/DICCIONARIO.md` | Qué es cada variable de la base final | — | — | (a mano) |
 | `modelos/comparacion_semestre.csv` (y `_trimestre`) | Resultados: error de cada modelo en cada año de prueba | modelo | 11 | `11_modelos.py` |
-| `modelos/mejor_conjunto_semestre.csv` (y `_trimestre`) | Resultados: el mejor modelo de cada tamaño y qué variables usa | cantidad de variables | 12 | `11_modelos.py` |
+| `modelos/mejor_conjunto_semestre.csv` (y `_trimestre`) | Resultados: el mejor modelo de cada tamaño y qué variables usa | cantidad de variables | 17 | `11_modelos.py` |
 | `modelos/lasso_ridge_semestre.csv` (y `_trimestre`) | Resultados: error promedio con cada penalización | penalización | 121 | `11_modelos.py` |
-| `modelos/coeficientes_semestre.csv` (y `_trimestre`) | Resultados: coeficientes de cada modelo, con datos hasta 2021 | variable | 18 | `11_modelos.py` |
+| `modelos/coeficientes_semestre.csv` (y `_trimestre`) | Resultados: coeficientes de cada modelo, con datos hasta 2021 | variable | 56 | `11_modelos.py` |
+| `modelos/arboles_semestre.csv` | Resultados: error de Random Forest y gradient boosting, con y sin datos inmobiliarios | modelo | 6 | `13_arboles.py` |
+| `modelos/arboles_configuraciones_semestre.csv` | Resultados: todas las configuraciones probadas | configuración | 126 | `13_arboles.py` |
+| `modelos/mineria_itbi_semestre.csv` (y `_trimestre`) | Resultados: relación de cada variable del ITBI con los delitos siguientes | variable del ITBI | 54 | `12_mineria_itbi.py` |
 | `grilla_200m.gpkg` | Grilla de celdas de 200 × 200 m (mapa) | celda | 39.052 | `00_grilla.py` |
 | `crimen_sp_geo.parquet` | Delitos dentro de São Paulo con coordenadas y celda | delito | 2.378.798 | `01_crimen_spsafe.py` |
 | `crimen_sin_coordenadas.parquet` | Delitos de comisarías de la capital sin coordenadas (no se usa) | delito | 976.448 | `01_crimen_spsafe.py` |

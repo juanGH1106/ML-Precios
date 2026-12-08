@@ -20,7 +20,7 @@ ML-Precios/
 ├── codes/               scripts de Python, numerados en el orden en que se corren
 │   ├── README.md        qué hace cada script (siempre actualizado)
 │   ├── comun.py         rutas y parámetros compartidos (carpetas, tamaño de celda, proyección)
-│   └── 00_grilla.py … 11_modelos.py
+│   └── 00_grilla.py … 13_arboles.py
 └── data/
     ├── A_DISCUTIR.md    problemas de los datos y decisiones pendientes, con contexto
     ├── raw/             datos crudos (ver data/raw/README.md: qué es cada uno y cómo bajarlo)
@@ -60,7 +60,9 @@ python codes/08_mapas_calor.py          # mapa de calor y estadísticas descript
 python codes/09_scatter_efectos_fijos.py  # delitos contra ventas del semestre anterior
 python codes/10_scatter_por_tipo.py     # ídem, por tipo de transacción y de inmueble
 # Modelos (alcanza con el panel, que está en git)
-python codes/11_modelos.py              # ~20 segundos: mejor conjunto, Lasso y Ridge
+python codes/11_modelos.py              # ~40 segundos: mejor conjunto, Lasso y Ridge
+python codes/12_mineria_itbi.py         # ~20 segundos: data mining de las variables del ITBI
+python codes/13_arboles.py              # ~50 minutos: Random Forest y gradient boosting
 ```
 Para usar la base final alcanza con `data/processed/final/panel_semestre.parquet` (está en git):
 no hace falta correr nada. El nivel temporal (semestre, trimestre…) se cambia con `NIVEL` en `codes/comun.py`.

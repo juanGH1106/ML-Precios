@@ -36,6 +36,30 @@ MESES_POR_PERIODO = {"mes": 1, "trimestre": 3, "semestre": 6, "anio": 12}[NIVEL]
 PERIODOS_POR_ANIO = 12 // MESES_POR_PERIODO
 PANEL = DATA_PROCESSED / "final" / f"panel_{NIVEL}.parquet"          # la base final, ej. panel_semestre.parquet
 
+# --- Diccionario ampliado del ITBI (2026-12-08) ---------------------------------------------------
+# 38 variables por celda y período, además de los cruces transacción × inmueble y del precio. En el panel se llaman
+# itbi_<nombre>_lag1 (miden el período ANTERIOR). Cómo se calcula cada una: 05_panel.py, Paso 5f.
+DICCIONARIO_ITBI = {
+    "Crédito": {"credito": "Ventas con crédito", "credito_alto": "Crédito de más del 80%", "mcmv": "Minha Casa Minha Vida",
+                "share_credito": "% de ventas con crédito", "prestamo_precio": "Préstamo / precio"},
+    "Precio": {"baratas": "Viviendas baratas", "caras": "Viviendas caras", "dispersion_precio": "Dispersión de precios",
+               "bajo_oficial": "Ventas muy por debajo del valor oficial", "precio_vs_oficial": "Precio / valor oficial",
+               "volumen": "Volumen pagado"},
+    "Tipo de transacción": {"remates": "Remates", "ejecuciones": "Ejecuciones por deuda", "dacion": "Daciones en pago",
+                            "permutas": "Permutas", "cesion": "Cesiones de derechos de compra",
+                            "herencia_divorcio": "Herencias y divorcios", "empresas": "Empresas (capital, fusiones)",
+                            "sentencias": "Sentencias judiciales", "otros_actos": "Otros actos onerosos"},
+    "Tipo de inmueble": {"departamentos": "Departamentos", "casas": "Casas", "flats": "Flats", "locales": "Locales",
+                         "oficinas": "Oficinas", "cocheras": "Cocheras", "terrenos": "Terrenos",
+                         "industrias": "Industrias y depósitos", "obra_nueva": "Obra nueva"},
+    "Tipo de vivienda": {"viv_chicas": "Viviendas chicas", "viv_grandes": "Viviendas grandes", "viv_nuevas": "Viviendas nuevas",
+                         "viv_viejas": "Viviendas viejas", "viv_calidad_baja": "Viviendas de calidad baja",
+                         "viv_calidad_alta": "Viviendas de calidad alta"},
+    "Operación": {"contado": "Ventas al contado", "parte_inmueble": "Ventas de una parte del inmueble",
+                  "reventa_rapida": "Reventas en menos de 2 años"},
+}
+ETIQUETAS_ITBI = {f"itbi_{v}_lag1": e for grupo in DICCIONARIO_ITBI.values() for v, e in grupo.items()}
+
 # --- Parámetros de la grilla ---------------------------------------------------
 TAMANIO_CELDA = 200   # metros de lado (~1/8 de milla, como McMillen, Sarmiento-Barbieri y Singh 2019)
 CRS_LATLON = 4326     # coordenadas "comunes" de GPS (latitud / longitud)

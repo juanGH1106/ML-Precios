@@ -3,11 +3,11 @@
 # Busca el mejor modelo lineal para predecir los delitos de cada celda en el próximo semestre.
 # Hace los pasos 1 a 5 de la diapositiva "¿Cómo elegimos el mejor modelo?":
 #   1) predecir sin modelo, para comparar: el promedio de los últimos dos semestres de la celda
-#   2) armar las 18 variables candidatas: crimen pasado, transacciones del semestre anterior y precio
+#   2) armar las 56 variables candidatas: 2 de crimen pasado y 54 del ITBI (todas del pasado)
 #   3) preparar los datos: sacar el efecto fijo de cada celda y la dummy de 2020, y estandarizar
-#   4) mejor conjunto: probar TODAS las combinaciones de candidatas con OLS
+#   4) mejor conjunto: filtrar las 16 variables del ITBI más relacionadas con el crimen y probar TODAS las combinaciones con OLS
 #   5) Lasso y Ridge, con las mismas variables y los mismos años
-# Los árboles todavía no están (ver CLAUDE.md).
+# Los árboles (Random Forest y gradient boosting) están en 13_arboles.py.
 #
 # Regla: se entrena con el pasado y se prueba en el futuro. 2022 queda guardado: ni siquiera se carga.
 #
@@ -32,77 +32,18 @@ import matplotlib
 matplotlib.use("Agg")                       # dibuja sin abrir ventanas
 import matplotlib.pyplot as plt
 from sklearn.linear_model import lasso_path
-from comun import DATA_PROCESSED, PANEL, FIGURAS, NIVEL, PERIODOS_POR_ANIO, ANIO_DUMMY, ANIO_GUARDADO
+from comun import DATA_PROCESSED, FIGURAS, NIVEL, PERIODOS_POR_ANIO, ANIO_GUARDADO
+from comun_modelos import (ANIOS_PRUEBA, OBJETIVO, CRIMEN, CANDIDATAS, I_CRIMEN, panel, preparar, medir, tabla_comparacion)
 
 # --- Paso 1: parámetros ------------------------------------------------------
-ANIOS_PRUEBA = [2016, 2019, 2020, 2021]     # en cada uno se prueba; se entrena con todos los años anteriores
-SHARE_CELDAS = 0.05                         # para la segunda medida: el 5% de celdas con más delitos previstos
-OBJETIVO = "crimen_total"
+N_FILTRO = 16                               # cuántas variables del ITBI pasan el filtro previo de mejor conjunto
+# Las dos que encontró 12_mineria_itbi.py mirando todos los años: para ver si ayudan a predecir
+SIGNIFICATIVAS = ["itbi_viv_calidad_alta_lag1", "itbi_terrenos_lag1"]
 LAMBDAS = np.geomspace(100, 0.0001, 121)    # penalizaciones a probar en Lasso y Ridge, de mucha a casi nada (0 = OLS)
 
-# --- Paso 2: las 18 candidatas -------------------------------------------------
-CRIMEN = ["crimen_total_lag1", "crimen_total_lag2"]               # último semestre y anteúltimo
-TRANSACCIONES, INMUEBLES = ["compraventa", "remate", "otras"], ["vivienda", "comercio", "otro"]
-CRUCES = [f"{t}_{i}_lag1" for t in TRANSACCIONES for i in INMUEBLES]    # ej. remate_vivienda_lag1 ("remate" = remate o ejecución)
-PRECIO = ["precio_vivienda_rel_ult12m"]
-
-panel = pd.read_parquet(PANEL, columns=["id_celda", "anio", "periodo_idx", "fila_modelo", OBJETIVO, "crimen_total_ult12m"]
-                        + CRIMEN + CRUCES + PRECIO, filters=[("anio", "<", ANIO_GUARDADO)])
-panel = panel[panel["fila_modelo"]].reset_index(drop=True)
-# En 2011, 2014 y 2018 no hay dato del anteúltimo período (cae en un año sin crimen): se repite el último,
-# así no se pierden esas filas
-panel["crimen_total_lag2"] = panel["crimen_total_lag2"].fillna(panel["crimen_total_lag1"])
-# Los 6 totales: por tipo de transacción (sumando inmuebles) y por tipo de inmueble (sumando transacciones)
-suma_de = {f"{t}_total_lag1": [f"{t}_{i}_lag1" for i in INMUEBLES] for t in TRANSACCIONES}
-suma_de |= {f"total_{i}_lag1": [f"{t}_{i}_lag1" for t in TRANSACCIONES] for i in INMUEBLES}
-for total, partes in suma_de.items():
-    panel[total] = panel[partes].sum(axis=1)
-TOTALES = list(suma_de)
-CANDIDATAS = CRIMEN + CRUCES + TOTALES + PRECIO
-panel[[OBJETIVO] + CANDIDATAS] = panel[[OBJETIVO] + CANDIDATAS].astype("float64")
-print(f"{len(panel):,} filas: {panel['id_celda'].nunique():,} celdas × {panel['periodo_idx'].nunique()} períodos ({NIVEL}s, "
-      f"sin {ANIO_GUARDADO}) · {len(CANDIDATAS)} candidatas")
-
-
-# --- Paso 3: preparar los datos --------------------------------------------------
-def preparar(anio_prueba):
-    """Separa entrenamiento (todos los años anteriores) y prueba, saca el efecto fijo y la dummy, y estandariza.
-    Todo se calcula SOLO con el entrenamiento: si no, se filtraría el futuro."""
-    columnas = [OBJETIVO] + CANDIDATAS
-    entrenar, probar = panel[panel["anio"] < anio_prueba], panel[panel["anio"] == anio_prueba]
-    promedio = entrenar.groupby("id_celda")[columnas].mean()        # el efecto fijo: un promedio por celda
-    preparados = []
-    for filas in [entrenar, probar]:
-        desvio = filas[columnas] - promedio.loc[filas["id_celda"]].to_numpy()
-        preparados.append(desvio.fillna(0))         # precio vacío (no hubo ventas) → igual al promedio de la celda
-    # Dummy de 2020: siempre está en el modelo, no compite con las candidatas. Solo actúa cuando 2020 está en el
-    # entrenamiento (pruebas 2021 y 2022). Para predecir el propio 2020 no sirve: antes siempre vale cero.
-    es_dummy = (entrenar["anio"] == ANIO_DUMMY).to_numpy(dtype=float)
-    efecto_dummy = pd.Series(0.0, index=columnas)
-    if es_dummy.any():
-        dummy = es_dummy - es_dummy.mean()          # sin efecto fijo (todas las celdas tienen los mismos períodos)
-        efecto_dummy = (preparados[0].T @ dummy) / (dummy @ dummy)
-        preparados[0] = preparados[0] - np.outer(dummy, efecto_dummy)           # teorema FWL
-        preparados[1] = preparados[1] + es_dummy.mean() * efecto_dummy          # en la prueba la dummy vale cero
-    escala = preparados[0][CANDIDATAS].std()
-    for datos in preparados:
-        datos[CANDIDATAS] /= escala
-    # "Nivel" de cada celda: lo que predice el modelo si las candidatas están en su promedio
-    return *preparados, promedio[OBJETIVO] - es_dummy.mean() * efecto_dummy[OBJETIVO]
-
+# --- Pasos 2 y 3: las 56 candidatas y la preparación de los datos están en comun_modelos.py ---
 
 # --- Paso 4: mejor conjunto --------------------------------------------------------
-# 4a. Qué combinaciones probar. Los totales son sumas de los cruces, así que algunas combinaciones repiten
-# información (ej. los tres tipos de compraventa y además su total). Esas dan lo mismo que una más chica: se saltean.
-basicas = CRIMEN + CRUCES + PRECIO
-composicion = np.array([[float(b == c or b in suma_de.get(c, [])) for b in basicas] for c in CANDIDATAS])
-combinaciones = {}
-for k in range(1, len(basicas) + 1):
-    todas = np.array(list(combinations(range(len(CANDIDATAS)), k)))
-    combinaciones[k] = todas[np.linalg.matrix_rank(composicion[todas]) == k]
-print(f"Combinaciones: {2 ** len(CANDIDATAS):,} en total · {1 + sum(map(len, combinaciones.values())):,} sin repetir información")
-
-
 # Truco para que sea rápido: OLS no necesita todas las filas, solo las sumas de productos entre variables.
 # Se calculan una vez por año de prueba y después cada modelo es instantáneo.
 def sumas(datos):
@@ -110,19 +51,40 @@ def sumas(datos):
     return X.T @ X, X.T @ y, y @ y
 
 
-def estimar(XX, Xy, s):
-    """Coeficientes de OLS de muchos modelos a la vez. Cada fila de s dice qué variables usa un modelo."""
-    return np.linalg.solve(XX[s[:, :, None], s[:, None, :]], Xy[s][:, :, None])[:, :, 0]
-
-
 def error_cuadrado(b, s, XX, Xy, yy):
-    """Suma de los errores al cuadrado de cada modelo: (y - Xb)²."""
+    """Suma de los errores al cuadrado de muchos modelos a la vez: (y - Xb)². Cada fila de s dice qué variables usa."""
     return yy - 2 * (b * Xy[s]).sum(axis=1) + np.einsum("ni,nij,nj->n", b, XX[s[:, :, None], s[:, None, :]], b)
 
 
-def el_menor(error):
-    """Posición del menor error. Si hay empate exacto (ej. un total y dos de sus partes = las tres partes), el primero."""
-    return np.flatnonzero(error <= error.min() * (1 + 1e-10))[0]
+def filtrar(XX, Xy):
+    """4a. Con 56 candidatas hay 2^56 combinaciones: imposible probarlas. Nos quedamos con el crimen pasado y las 16
+    variables del ITBI que más ayudan a explicar los delitos DEL ENTRENAMIENTO, descontado el crimen pasado."""
+    otras = np.setdiff1d(np.arange(len(CANDIDATAS)), I_CRIMEN)
+    cruzado, entre_crimen = XX[np.ix_(I_CRIMEN, otras)], XX[np.ix_(I_CRIMEN, I_CRIMEN)]
+    con_y = Xy[otras] - cruzado.T @ np.linalg.solve(entre_crimen, Xy[I_CRIMEN])                     # teorema FWL
+    propia = XX[otras, otras] - (cruzado * np.linalg.solve(entre_crimen, cruzado)).sum(axis=0)
+    return np.concatenate([I_CRIMEN, np.sort(otras[np.argsort(-con_y ** 2 / propia)[:N_FILTRO]])])
+
+
+# Todas las combinaciones de las 18 que quedan: 2^18 = 262 mil
+combinaciones = {k: np.array(list(combinations(range(2 + N_FILTRO), k))) for k in range(1, 2 + N_FILTRO + 1)}
+
+
+def mejor_de_cada_tamanio(XX, Xy, yy):
+    """4b. Estima con OLS todas las combinaciones y devuelve, para cada tamaño, la de menor error en el entrenamiento:
+    qué variables usa y sus coeficientes."""
+    filtro, mejores = filtrar(XX, Xy), {}
+    for k, s in combinaciones.items():
+        s = filtro[s]
+        A = XX[s[:, :, None], s[:, None, :]]
+        # Algunas combinaciones repiten información (ej. con crédito + al contado = todas las ventas): se saltean
+        sirve = np.linalg.eigvalsh(A / XX[0, 0])[:, 0] > 1e-6
+        s, A = s[sirve], A[sirve]
+        if len(s):
+            b = np.linalg.solve(A, Xy[s][:, :, None])[:, :, 0]
+            mejor = error_cuadrado(b, s, XX, Xy, yy).argmin()
+            mejores[k] = s[mejor], b[mejor]
+    return mejores
 
 
 # Lasso y Ridge (paso 5). Los datos ya vienen SIN el promedio de cada celda: así la penalización no toca los efectos
@@ -142,39 +104,30 @@ def penalizar(datos, XX, Xy):
     return resultado
 
 
-# 4b. El algoritmo de la clase: para cada tamaño, el mejor modelo en el ENTRENAMIENTO; después se elige el
+# 4c. El algoritmo de la clase: para cada tamaño, el mejor modelo en el ENTRENAMIENTO; después se elige el
 # tamaño según el error en los años de PRUEBA.
 print("\nProbando todas las combinaciones en cada año de prueba...", flush=True)
-pruebas, elegidas, rmse, rmse_todas = {}, {}, {}, dict.fromkeys(combinaciones, 0)
-penalizados, rmse_lambda = {}, {}
+pruebas, elegidas, rmse, penalizados, rmse_lambda = {}, {}, {}, {}, {}
 todas_juntas = np.tile(np.arange(len(CANDIDATAS)), (len(LAMBDAS), 1))
 for anio in ANIOS_PRUEBA:
     entrenar, probar, nivel_celda = preparar(anio)
     sumas_entrenar, sumas_probar = sumas(entrenar), sumas(probar)
     pruebas[anio] = sumas_entrenar, probar, nivel_celda
-    for k, s in combinaciones.items():
-        b = estimar(*sumas_entrenar[:2], s)
-        mejor = el_menor(error_cuadrado(b, s, *sumas_entrenar))
-        rmse_prueba = np.sqrt(error_cuadrado(b, s, *sumas_probar) / len(probar))
-        elegidas[k, anio], rmse[k, anio] = s[mejor], rmse_prueba[mejor]
-        rmse_todas[k] = rmse_todas[k] + rmse_prueba / len(ANIOS_PRUEBA)
+    for k, (s, b) in mejor_de_cada_tamanio(*sumas_entrenar).items():
+        elegidas[k, anio] = s, b
+        rmse[k, anio] = np.sqrt(error_cuadrado(b[None], s[None], *sumas_probar)[0] / len(probar))
     penalizados[anio] = penalizar(entrenar, *sumas_entrenar[:2])
     for nombre, b in penalizados[anio].items():
         rmse_lambda[nombre, anio] = np.sqrt(error_cuadrado(b, todas_juntas, *sumas_probar) / len(probar))
     del entrenar
-tabla = pd.Series(rmse).unstack().rename_axis("variables")
+tabla = pd.Series(rmse).unstack().rename_axis("variables").dropna()      # tamaños posibles en las cuatro pruebas
 tabla["promedio"] = tabla.mean(axis=1)
 tamanio = tabla["promedio"].idxmin()
 print(tabla.round(3).to_string())
 print(f"Tamaño elegido: {tamanio}")
 for anio in ANIOS_PRUEBA:
-    tabla[f"elegidas_{anio}"] = [", ".join(CANDIDATAS[j] for j in elegidas[k, anio]) for k in tabla.index]
-    print(f"   entrenando hasta {anio - 1}: {tabla.loc[tamanio, f'elegidas_{anio}']}")
-
-# 4c. Otra forma de elegir, como control: la combinación con menor error promedio en las cuatro pruebas
-k_directo = min(rmse_todas, key=lambda k: rmse_todas[k].min())
-directo = combinaciones[k_directo][el_menor(rmse_todas[k_directo])]
-print(f"Menor error promedio entre todas: {rmse_todas[k_directo].min():.4f} con {', '.join(CANDIDATAS[j] for j in directo)}")
+    tabla[f"elegidas_{anio}"] = [", ".join(CANDIDATAS[j] for j in elegidas[k, anio][0]) for k in tabla.index]
+    print(f"   entrenando hasta {anio - 1}: {tabla.loc[tamanio, f'elegidas_{anio}']} (con una más: {tabla.loc[tamanio + 1, f'elegidas_{anio}']})")
 
 # --- Paso 5: Lasso y Ridge: elegir la penalización ------------------------------------
 # Misma regla que en mejor conjunto: la de menor error promedio en las cuatro pruebas
@@ -195,32 +148,25 @@ for anio, (sumas_entrenar, probar, nivel_celda) in pruebas.items():
     predicciones = {"Sin modelo: promedio de los últimos 12 meses": filas["crimen_total_ult12m"].to_numpy() / PERIODOS_POR_ANIO,
                     f"Sin modelo: repetir el último {NIVEL}": filas["crimen_total_lag1"].to_numpy(),
                     "Solo efecto fijo": efecto_fijo}
-    modelos = {"Solo crimen pasado": [CANDIDATAS.index(c) for c in CRIMEN], "Mejor conjunto": elegidas[tamanio, anio],
-               "Menor error entre todas (control)": directo, "Todas las candidatas": [CANDIDATAS.index(c) for c in basicas]}
+    modelos = {"Solo crimen pasado": I_CRIMEN, "Mejor conjunto": elegidas[tamanio, anio][0],
+               "Crimen pasado + las 2 significativas": I_CRIMEN + [CANDIDATAS.index(c) for c in SIGNIFICATIVAS],
+               "OLS con todas las candidatas": list(range(len(CANDIDATAS)))}
+    XX, Xy, _ = sumas_entrenar
     for nombre, s in modelos.items():
-        b = estimar(*sumas_entrenar[:2], np.array([s]))[0]
+        b = np.linalg.pinv(XX[np.ix_(s, s)], rcond=1e-9, hermitian=True) @ Xy[s]       # OLS (pinv: tolera variables repetidas)
         predicciones[nombre] = efecto_fijo + probar[CANDIDATAS].to_numpy()[:, s] @ b      # se suma de vuelta el efecto fijo
     for nombre, i in elegido.items():
         predicciones[nombre] = efecto_fijo + probar[CANDIDATAS].to_numpy() @ penalizados[anio][nombre][i]
-    for nombre, p in predicciones.items():
-        # Segunda medida: ¿qué parte de los delitos cae en el 5% de celdas con más delitos previstos para ese período?
-        puesto = pd.Series(p, index=filas.index).groupby(filas["periodo_idx"]).rank(ascending=False, method="first")
-        en_el_top = puesto <= SHARE_CELDAS * filas["id_celda"].nunique()
-        resultados.append({"modelo": nombre, "anio": anio, "rmse": np.sqrt(np.mean((filas[OBJETIVO] - p) ** 2)),
-                           "capturados_5pct": filas.loc[en_el_top, OBJETIVO].sum() / filas[OBJETIVO].sum()})
-resultados = pd.DataFrame(resultados)
-comparacion = resultados.pivot(index="modelo", columns="anio", values="rmse").loc[resultados["modelo"].unique()]
-comparacion["promedio"] = comparacion.mean(axis=1)
-comparacion["capturados_5pct"] = resultados.groupby("modelo")["capturados_5pct"].mean()
+    resultados += [{"modelo": nombre, "anio": anio} | medir(filas, p) for nombre, p in predicciones.items()]
+comparacion = tabla_comparacion(resultados)
 print("\nError de cada modelo (raíz del error cuadrático medio) y qué parte de los delitos cae en el 5% de celdas con más riesgo previsto:")
 print(comparacion.round(3).to_string())
 
 # --- Paso 7: los modelos elegidos, estimados con todos los años hasta 2021 (2022 sigue guardado) ----
-entrenar, s = preparar(ANIO_GUARDADO)[0], combinaciones[tamanio]
+entrenar = preparar(ANIO_GUARDADO)[0]
 sumas_todo = sumas(entrenar)
-b = estimar(*sumas_todo[:2], s)
-mejor = el_menor(error_cuadrado(b, s, *sumas_todo))
-coeficientes = pd.DataFrame({"Mejor conjunto": pd.Series(b[mejor], index=np.array(CANDIDATAS)[s[mejor]])}, index=CANDIDATAS).fillna(0)
+s, b = mejor_de_cada_tamanio(*sumas_todo)[tamanio]
+coeficientes = pd.DataFrame({"Mejor conjunto": pd.Series(b, index=np.array(CANDIDATAS)[s])}, index=CANDIDATAS).fillna(0)
 for nombre, b_penalizado in penalizar(entrenar, *sumas_todo[:2]).items():
     coeficientes[nombre] = b_penalizado[elegido[nombre]]
 print("\nCoeficientes hasta 2021 (delitos más por cada desvío estándar de la variable):")
@@ -229,7 +175,7 @@ print(coeficientes.round(3).to_string())
 # --- Paso 8: gráfico: ¿el error baja al sumar variables? -----------------------------------
 sin_modelo, solo_efecto_fijo = (comparacion["promedio"].iloc[i] for i in (0, 2))
 curva = pd.concat([pd.Series({0: solo_efecto_fijo}), tabla["promedio"]])     # 0 variables = solo el efecto fijo
-assert set(s[mejor]) == {CANDIDATAS.index(c) for c in CRIMEN}, "cambió el modelo elegido: revisar los textos del gráfico"
+assert set(s) == set(I_CRIMEN), "cambió el modelo elegido: revisar los textos del gráfico"
 minimo, rango = min(curva.min(), sin_modelo), curva.max() - curva.min()
 coma = lambda numero: f"{numero:.2f}".replace(".", ",")
 plt.rcParams.update({"font.size": 8, "text.color": "#191919", "axes.labelcolor": "#191919",
@@ -239,8 +185,8 @@ eje.axhline(sin_modelo, color="#8a8a8a", linewidth=1, linestyle=(0, (4, 3)))
 eje.plot(curva.index, curva, color="#257de0", linewidth=1.6, marker="o", markersize=4)
 eje.plot(tamanio, curva[tamanio], color="#c8501e", marker="o", markersize=8, markeredgecolor="white")
 eje.text(0.25, curva[0], f"Solo efecto fijo: {coma(curva[0])}", va="center")
-eje.text(12, sin_modelo + 0.03 * rango, f"Sin modelo: {coma(sin_modelo)}", ha="right", va="bottom", color="#666666")
-eje.text(12, minimo - 0.05 * rango, "Sumando datos inmobiliarios, el error no baja", ha="right", va="top")
+eje.text(curva.index[-1], sin_modelo + 0.03 * rango, f"Sin modelo: {coma(sin_modelo)}", ha="right", va="bottom", color="#666666")
+eje.text(curva.index[-1], minimo - 0.05 * rango, "Sumando datos inmobiliarios, el error no baja", ha="right", va="top")
 eje.annotate(f"{tamanio} variables, las dos de crimen pasado: {coma(curva[tamanio])}", (tamanio, curva[tamanio]),
              xytext=(tamanio + 0.7, curva[tamanio] + 0.33 * rango), fontweight="bold", va="center",
              arrowprops={"arrowstyle": "-", "relpos": (0, 0), "color": "#8a8a8a", "linewidth": 0.8, "shrinkB": 5})
@@ -266,7 +212,9 @@ for k, (m, color) in enumerate(COLOR.items()):
     eje.plot(LAMBDAS[i], promedios[m].iloc[i], color=color, marker="o", markersize=7, markeredgecolor="white", zorder=3)
     eje.text(LAMBDAS[i], minimo - 0.06 * rango, f"{m}: {coma(promedios[m].iloc[i])}", ha=["right", "left"][k], va="top",
              fontweight="bold")
-    eje_b.scatter(coeficientes[m], np.arange(len(CANDIDATAS)) + (k - 0.5) * 0.3, s=14, color=color, label=m, zorder=3)
+    es_crimen = np.isin(CANDIDATAS, CRIMEN)                                    # el crimen va arriba y con puntos más grandes
+    alto = np.where(es_crimen, np.arange(len(CANDIDATAS)) * 4, np.arange(len(CANDIDATAS)) + 8) + (k - 0.5) * np.where(es_crimen, 1.2, 0.5)
+    eje_b.scatter(coeficientes[m], alto, s=np.where(es_crimen, 14, 6), color=color, label=m, zorder=3)
 eje.set_xscale("log")
 eje.set_xticks([0.001, 0.1, 10], ["0,001", "0,1", "10"])
 eje.minorticks_off()
@@ -277,11 +225,11 @@ eje.set_xlabel("Penalización (λ)")
 eje.set_ylabel("Error promedio\nen las cuatro pruebas")
 eje_b.axvline(0, color="#b0b0b0", linewidth=0.8, zorder=0)
 mayor = coeficientes.loc[[c for c in CANDIDATAS if c not in CRIMEN], list(COLOR)].abs().to_numpy().max()
-eje_b.text(0.15, 9.5, f"16 variables\ninmobiliarias:\nla mayor, {coma(mayor)}", va="center")
+eje_b.text(0.15, 36, f"{len(CANDIDATAS) - 2} variables\ninmobiliarias:\nla mayor, {coma(mayor)}", va="center")
 eje_b.text(coeficientes.loc[CRIMEN[0], list(COLOR)].min() - 0.12, 0, f"Crimen, último {NIVEL}", ha="right", va="center", fontsize=6.5)
-eje_b.text(coeficientes.loc[CRIMEN[1], list(COLOR)].min() - 0.12, 1, "Crimen, anteúltimo", ha="right", va="center", fontsize=6.5)
+eje_b.text(coeficientes.loc[CRIMEN[1], list(COLOR)].min() - 0.12, 4, "Crimen, anteúltimo", ha="right", va="center", fontsize=6.5)
 eje_b.set_yticks([])
-eje_b.set_ylim(len(CANDIDATAS) - 0.3, -0.9)
+eje_b.set_ylim(len(CANDIDATAS) + 9, -3)
 eje_b.set_xlabel("Coeficiente: delitos más\npor cada desvío estándar")
 eje_b.legend(loc="lower right", fontsize=7, frameon=False, handletextpad=0.1)
 for e in (eje, eje_b):

@@ -1,0 +1,7 @@
+modelo,2016,2019,2020,2021,promedio,capturados_5pct,corrida_minima,corrida_maxima
+Gradient boosting (con datos inmobiliarios),4.0403,6.7532,5.1538,3.8162,4.9408,0.415,4.9275,4.9792
+Gradient boosting (datos inmobiliarios mezclados),4.0551,6.7408,5.1884,3.8267,4.9527,0.4148,4.9489,4.9671
+Gradient boosting (solo crimen pasado),4.061,6.7095,5.1714,3.8281,4.9425,0.4147,4.9401,4.9538
+Random Forest (con datos inmobiliarios),4.2024,6.8794,4.9716,3.7801,4.9584,0.4163,4.9494,4.9891
+Random Forest (datos inmobiliarios mezclados),4.1619,6.8443,5.0459,3.7779,4.9575,0.4161,4.9532,4.9693
+Random Forest (solo crimen pasado),4.0874,6.7574,5.1225,3.7498,4.9293,0.4156,4.9305,4.9337

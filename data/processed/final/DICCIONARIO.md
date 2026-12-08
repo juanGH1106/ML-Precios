@@ -1,10 +1,10 @@
 # Diccionario de la base final — `panel_semestre.parquet`
 
-> Generada por `codes/05_panel.py`. Última actualización: 2026-12-08 (semestres, variables de los modelos y `fila_modelo`).
+> Generada por `codes/05_panel.py`. Última actualización: 2026-12-08 (diccionario ampliado del ITBI; semestres; `fila_modelo`).
 
 ## Qué es cada fila
 - **Una celda de 200 × 200 m × un semestre**, 2011–2022.
-- 39.052 celdas × 24 semestres = **937.248 filas**, 48 columnas.
+- 39.052 celdas × 24 semestres = **937.248 filas**, 86 columnas.
 - Están **todas** las combinaciones, también las celdas sin delitos ni ventas (cuentan como cero).
 - El nivel temporal se cambia con `NIVEL` en `comun.py`. Como robustez está también `panel_trimestre.parquet`: las
   mismas columnas, por trimestre (1.874.496 filas). Los números de estas tablas son los del semestre.
@@ -94,6 +94,51 @@ Transacciones del **semestre anterior**, por tipo de transacción y de inmueble 
 | Variable | Descripción | % vacío | Media |
 |---|---|---|---|
 | `precio_vivienda_rel_ult12m` | Precio por m² de las viviendas de la celda **relativo a la ciudad**: mediana, en los últimos 12 meses, del log del precio menos la mediana de la ciudad en ese semestre. 0 = igual que la ciudad; 0,10 ≈ 10% más cara. Solo compraventas del inmueble completo, sin obra nueva ni el 1% más bajo y más alto de cada año | 71,1% | −0,27 |
+
+**Diccionario ampliado del ITBI** (2026-12-08): 38 variables del **semestre anterior**. Las usan `11_modelos.py` y
+`12_mineria_itbi.py`. Son cantidades por celda (cero si no hubo), salvo cuatro que quedan vacías cuando no hay ventas:
+`share_credito` (74% vacío), `prestamo_precio` (87%), `dispersion_precio` (87%) y `precio_vs_oficial` (74%).
+
+| Grupo | Variable | Descripción | Media |
+|---|---|---|---|
+| Crédito | `itbi_credito_lag1` | Compraventas con algún monto financiado | 0,386 |
+| Crédito | `itbi_credito_alto_lag1` | Compraventas con préstamo de más del 80% del precio | 0,075 |
+| Crédito | `itbi_mcmv_lag1` | Compraventas con crédito del programa de vivienda social *Minha Casa Minha Vida* | 0,013 |
+| Crédito | `itbi_share_credito_lag1` | Parte de las compraventas que tuvo crédito (0–1) | 0,267 |
+| Crédito | `itbi_prestamo_precio_lag1` | Préstamo dividido precio, promedio de las ventas con crédito | 0,662 |
+| Precio | `itbi_baratas_lag1` | Viviendas en el 25% más barato de la ciudad ese período (por m²) | 0,208 |
+| Precio | `itbi_caras_lag1` | Viviendas en el 25% más caro | 0,208 |
+| Precio | `itbi_dispersion_precio_lag1` | Desvío estándar del precio relativo de las viviendas vendidas en la celda | 0,543 |
+| Precio | `itbi_bajo_oficial_lag1` | Compraventas pagadas muy por debajo del valor oficial de referencia (menos del 70% de lo habitual ese período) | 0,280 |
+| Precio | `itbi_precio_vs_oficial_lag1` | Precio pagado / valor oficial, relativo a la ciudad (log, mediana) | -0,031 |
+| Precio | `itbi_volumen_lag1` | Total pagado, medido en ventas medianas de la ciudad ese período | 2,242 |
+| Tipo de transacción | `itbi_remates_lag1` | Remates judiciales o extrajudiciales | 0,016 |
+| Tipo de transacción | `itbi_ejecuciones_lag1` | El acreedor se queda con el inmueble | 0,021 |
+| Tipo de transacción | `itbi_dacion_lag1` | Daciones en pago | 0,024 |
+| Tipo de transacción | `itbi_permutas_lag1` | Permutas | 0,016 |
+| Tipo de transacción | `itbi_cesion_lag1` | Cesiones de derechos de compra | 0,026 |
+| Tipo de transacción | `itbi_herencia_divorcio_lag1` | Excesos en particiones por herencia o divorcio y cesiones hereditarias | 0,011 |
+| Tipo de transacción | `itbi_empresas_lag1` | Integración de capital, fusiones, cierres de empresas | 0,004 |
+| Tipo de transacción | `itbi_sentencias_lag1` | Adjudicación compulsiva y otras sentencias | 0,003 |
+| Tipo de transacción | `itbi_otros_actos_lag1` | Demás actos onerosos | 0,032 |
+| Tipo de inmueble | `itbi_departamentos_lag1` | Compraventas de departamentos | 0,654 |
+| Tipo de inmueble | `itbi_casas_lag1` | De casas | 0,270 |
+| Tipo de inmueble | `itbi_flats_lag1` | De flats | 0,017 |
+| Tipo de inmueble | `itbi_locales_lag1` | De locales | 0,028 |
+| Tipo de inmueble | `itbi_oficinas_lag1` | De oficinas y consultorios | 0,062 |
+| Tipo de inmueble | `itbi_cocheras_lag1` | De cocheras | 0,109 |
+| Tipo de inmueble | `itbi_terrenos_lag1` | De terrenos | 0,026 |
+| Tipo de inmueble | `itbi_industrias_lag1` | De industrias, talleres y depósitos | 0,008 |
+| Tipo de inmueble | `itbi_obra_nueva_lag1` | Ventas en lote madre | 0,076 |
+| Tipo de vivienda | `itbi_viv_chicas_lag1` | Viviendas de menos de 60 m² | 0,080 |
+| Tipo de vivienda | `itbi_viv_grandes_lag1` | De más de 200 m² | 0,162 |
+| Tipo de vivienda | `itbi_viv_nuevas_lag1` | De hasta 5 años | 0,202 |
+| Tipo de vivienda | `itbi_viv_viejas_lag1` | De 40 años o más | 0,186 |
+| Tipo de vivienda | `itbi_viv_calidad_baja_lag1` | De las 2 categorías de construcción más bajas del IPTU (de 6) | 0,163 |
+| Tipo de vivienda | `itbi_viv_calidad_alta_lag1` | De las 3 categorías más altas del IPTU (de 6) | 0,175 |
+| Operación | `itbi_contado_lag1` | Compraventas sin crédito | 0,879 |
+| Operación | `itbi_parte_inmueble_lag1` | Compraventas de una parte del inmueble | 0,117 |
+| Operación | `itbi_reventa_rapida_lag1` | El mismo inmueble ya se había vendido en los 2 años anteriores | 0,101 |
 
 ## 6. Entorno urbano que cambia en el tiempo (GeoSampa, al 1 de enero de cada año)
 Fuente: `variables_geosampa.parquet` (`codes/07_variables_geosampa.py`). Sin vacíos.

@@ -1,0 +1,55 @@
+columna,variable,delitos_por_unidad,t,t_mitad_1,t_mitad_2,t_efecto_periodo,t_sin_extremos,t_placebo,supera_limite,pasa_todo
+itbi_viv_calidad_alta_lag1,Viviendas de calidad alta,0.0241,3.7036,4.0236,2.1485,3.8911,3.0619,-0.0452,True,True
+itbi_viv_grandes_lag1,Viviendas grandes,0.0252,3.0084,3.0951,0.9922,3.3523,2.4138,0.4567,False,False
+itbi_caras_lag1,Viviendas caras,0.0477,2.1077,2.1247,1.2185,2.2609,0.7111,-0.2053,False,False
+itbi_departamentos_lag1,Departamentos,0.0262,1.8441,2.4855,1.2585,1.9886,2.5291,-0.8575,False,False
+itbi_casas_lag1,Casas,-0.0078,-1.7696,-0.0093,-2.5545,-0.5948,-1.7491,-2.0866,False,False
+total_vivienda_lag1,"Transacciones, vivienda",0.0196,1.7646,2.3768,1.1442,1.9377,1.9803,-1.4071,False,False
+itbi_viv_viejas_lag1,Viviendas viejas,-0.0263,-1.7492,0.2169,-2.411,-1.2895,-4.1153,-2.1126,False,False
+compraventa_vivienda_lag1,"Compraventas, vivienda",0.0214,1.7331,2.4517,1.15,1.9082,1.8443,-1.2577,False,False
+itbi_contado_lag1,Ventas al contado,0.0086,1.7241,1.4362,1.2185,1.783,2.8596,-0.6385,False,False
+itbi_parte_inmueble_lag1,Ventas de una parte del inmueble,0.0264,1.7017,1.0729,1.7006,1.6737,2.3448,1.6038,False,False
+itbi_viv_nuevas_lag1,Viviendas nuevas,0.0374,1.6913,2.2913,1.262,1.7389,3.1137,2.136,False,False
+compraventa_total_lag1,"Compraventas, total",0.0042,1.6135,1.707,0.7779,1.8537,1.7336,-1.1977,False,False
+itbi_dacion_lag1,Daciones en pago,0.1033,1.6022,2.015,0.6174,1.591,1.9774,1.2905,False,False
+itbi_terrenos_lag1,Terrenos,-0.024,-1.5732,0.4857,-3.4061,-1.4116,-2.0239,-1.9163,False,False
+itbi_volumen_lag1,Volumen pagado,0.003,1.5641,1.7186,1.059,1.6033,-0.2338,-0.297,False,False
+otras_vivienda_lag1,"Otras transacciones, vivienda",0.0176,1.4027,1.4257,0.6459,1.3788,1.2319,0.0964,False,False
+itbi_viv_chicas_lag1,Viviendas chicas,0.0814,1.4001,1.307,1.4186,1.4135,-0.133,-1.4124,False,False
+itbi_industrias_lag1,Industrias y depósitos,-0.0554,-1.3982,-0.4083,-1.9179,-1.3577,-0.8538,1.1261,False,False
+itbi_herencia_divorcio_lag1,Herencias y divorcios,-0.0415,-1.2426,-1.0229,-0.8352,-1.0974,-0.3123,-0.5553,False,False
+itbi_credito_alto_lag1,Crédito de más del 80%,-0.0154,-1.1817,0.0214,-1.338,-1.0141,0.3855,-1.141,False,False
+itbi_cesion_lag1,Cesiones de derechos de compra,0.0262,1.0928,2.6181,0.0307,1.1085,1.8802,-0.4517,False,False
+itbi_empresas_lag1,"Empresas (capital, fusiones)",0.0694,1.0458,0.4745,1.0656,1.1406,-0.2727,-0.2033,False,False
+itbi_remates_lag1,Remates,-0.1129,-1.0324,0.1413,-1.1772,-0.9746,-0.8119,-2.4039,False,False
+itbi_ejecuciones_lag1,Ejecuciones por deuda,0.0133,0.9941,0.7541,2.2856,1.0428,0.2247,0.7702,False,False
+remate_otro_lag1,"Remates o ejecuciones, otro inmueble",-0.0103,-0.8731,0.5845,-1.8713,-0.801,0.2054,-0.0755,False,False
+itbi_share_credito_lag1,% de ventas con crédito,-0.018,-0.8494,1.5262,-3.0163,-0.2587,-1.9242,-2.2517,False,False
+otras_total_lag1,"Otras transacciones, total",0.0112,0.8295,0.9384,-0.5318,0.82,1.042,1.345,False,False
+otras_otro_lag1,"Otras transacciones, otro inmueble",0.0143,0.7565,0.7904,-0.2961,0.755,0.9158,1.2867,False,False
+itbi_baratas_lag1,Viviendas baratas,-0.0052,-0.7434,-0.3806,-0.6438,-0.2591,0.4021,-2.013,False,False
+compraventa_otro_lag1,"Compraventas, otro inmueble",-0.0015,-0.6932,1.3723,-1.5589,-0.6428,0.7271,-0.6782,False,False
+itbi_locales_lag1,Locales,-0.0055,-0.6499,-0.8732,0.1373,-0.6889,0.8714,2.4804,False,False
+itbi_bajo_oficial_lag1,Ventas muy por debajo del valor oficial,-0.0016,-0.6068,0.0123,-1.2903,-0.6057,0.959,0.0352,False,False
+itbi_obra_nueva_lag1,Obra nueva,-0.0008,-0.5567,0.2282,-1.2317,-0.3966,0.1681,-0.9029,False,False
+itbi_prestamo_precio_lag1,Préstamo / precio,-0.0384,-0.5033,-0.1264,-0.5126,-0.5259,1.7951,-0.9807,False,False
+itbi_permutas_lag1,Permutas,-0.0284,-0.4891,0.4128,-0.7499,-0.5011,-1.1321,1.5825,False,False
+itbi_precio_vs_oficial_lag1,Precio / valor oficial,0.0094,0.4711,0.6993,0.0897,0.3679,-0.1815,-0.8016,False,False
+itbi_mcmv_lag1,Minha Casa Minha Vida,-0.0014,-0.465,-0.2756,-0.3769,-0.339,0.2088,-1.2667,False,False
+itbi_flats_lag1,Flats,-0.0213,-0.4594,0.5839,-1.7782,-0.4156,-3.2343,-1.0749,False,False
+remate_vivienda_lag1,"Remates o ejecuciones, vivienda",0.0113,0.4419,0.0735,0.5425,0.3021,0.4332,-0.4983,False,False
+remate_comercio_lag1,"Remates o ejecuciones, comercio",0.0601,0.401,0.6269,0.3102,0.4039,-1.7573,-1.2727,False,False
+itbi_reventa_rapida_lag1,Reventas en menos de 2 años,-0.0055,-0.391,-0.2955,-0.3009,-0.2314,3.6922,-0.8353,False,False
+precio_vivienda_rel_ult12m,Precio por m² de la vivienda,-0.0015,-0.3345,-0.0883,-0.3695,-0.3163,0.2702,-0.1663,False,False
+itbi_credito_lag1,Ventas con crédito,-0.0005,-0.3003,0.8145,-1.3863,0.3766,-0.1831,-1.9145,False,False
+compraventa_comercio_lag1,"Compraventas, comercio",-0.0024,-0.239,-0.421,-0.0218,-0.2453,0.0095,-1.1828,False,False
+itbi_cocheras_lag1,Cocheras,-0.001,-0.2325,1.4466,-1.3274,-0.2754,1.6333,-0.3026,False,False
+itbi_dispersion_precio_lag1,Dispersión de precios,-0.0046,-0.2247,-0.6403,0.6383,-0.4398,1.2558,-1.2572,False,False
+otras_comercio_lag1,"Otras transacciones, comercio",-0.005,-0.1968,1.2388,-0.705,-0.2015,-0.1292,-2.4873,False,False
+itbi_otros_actos_lag1,Otros actos onerosos,-0.0007,-0.1781,-0.2126,-0.1149,-0.2505,0.5496,-1.4346,False,False
+itbi_viv_calidad_baja_lag1,Viviendas de calidad baja,-0.0006,-0.1468,0.9431,-1.4225,0.279,-0.5101,-2.2115,False,False
+itbi_sentencias_lag1,Sentencias judiciales,-0.0071,-0.129,0.5823,-2.7787,-0.0603,-0.6741,1.0212,False,False
+total_comercio_lag1,"Transacciones, comercio",-0.0015,-0.1251,0.1173,-0.1752,-0.1296,-0.1779,-1.8864,False,False
+itbi_oficinas_lag1,Oficinas,-0.0014,-0.1082,-0.5894,0.1905,-0.0947,0.2131,-2.4938,False,False
+total_otro_lag1,"Transacciones, otro inmueble",0.0003,0.0951,1.2079,-1.3291,0.1254,1.0962,0.9722,False,False
+remate_total_lag1,"Remates o ejecuciones, total",-0.0012,-0.0733,0.4833,-0.1965,-0.0639,-0.2898,-0.564,False,False

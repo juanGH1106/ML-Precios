@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 import pyogrio
 from comun import (DATA_PROCESSED, GRILLA, PANEL, NIVEL, MESES_POR_PERIODO, PERIODOS_POR_ANIO, ANIO_INICIO, ANIO_FIN,
-                   indice_periodo, clasificar_itbi, coordenadas_por_defecto)
+                   ETIQUETAS_ITBI, indice_periodo, clasificar_itbi, coordenadas_por_defecto)
 
 # --- Paso 1: parámetros que se pueden cambiar ---------------------------------
 # (el nivel temporal y los años están en comun.py)
@@ -186,9 +186,17 @@ del itbi, reventa
 itbi = pd.read_parquet(DATA_PROCESSED / "itbi_ventas.parquet",
                        columns=["id_celda", "en_grilla", "es_compraventa", "venta_en_lote_madre", "naturaleza",
                                 "desc_uso_iptu", "anio_transaccion", "mes_transaccion", "precio_m2",
-                                "proporcion_transmitida"])
-# Se usa también 2010, para que las primeras filas de 2011 tengan su pasado completo
-itbi = itbi[itbi["en_grilla"] & itbi["anio_transaccion"].between(ANIO_INICIO - 1, ANIO_FIN)].copy()
+                                "proporcion_transmitida", "fecha_transaccion", "sql", "padrao_iptu", "area_construida",
+                                "anio_construccion", "valor_transaccion", "valor_venal_ref_prop", "valor_financiado",
+                                "tipo_financiamiento"])
+itbi = itbi[itbi["en_grilla"] & itbi["anio_transaccion"].between(ANIO_INICIO - 3, ANIO_FIN)].copy()
+# Reventa rápida: el mismo inmueble ya se había vendido en los 2 años anteriores (por eso se lee desde 2008)
+reventas = itbi[itbi["es_compraventa"] & ~itbi["venta_en_lote_madre"]].sort_values(["sql", "fecha_transaccion"])
+dias = reventas.groupby("sql")["fecha_transaccion"].diff().dt.days
+itbi["reventa_rapida"] = dias.between(30, 730).reindex(itbi.index, fill_value=False)
+del reventas, dias
+# De acá en más se usa también 2010, para que las primeras filas de 2011 tengan su pasado completo
+itbi = itbi[itbi["anio_transaccion"] >= ANIO_INICIO - 1].copy()
 itbi["periodo_idx"] = indice_periodo(itbi["anio_transaccion"], itbi["mes_transaccion"])
 itbi = clasificar_itbi(itbi)                      # la regla está en comun.py
 
@@ -221,7 +229,66 @@ ventana = pd.concat([vivienda[["id_celda", "relativo"]].assign(periodo_idx=vivie
 precio_vivienda = ventana.groupby(["id_celda", "periodo_idx"])["relativo"].median()
 panel = panel.merge(precio_vivienda.rename(f"precio_vivienda_rel_ult{VENTANA_MESES}m").astype("float32").reset_index(),
                     on=["id_celda", "periodo_idx"], how="left")
-del itbi, vivienda, ventana
+del ventana
+
+# --- Paso 5f: diccionario ampliado del ITBI (decidido 2026-12-08: buscar si alguna variable sirve) ------------
+# Cada variable marca un tipo de transacción; después se cuentan por celda y período. Los nombres están en comun.py.
+print("Paso 5f: diccionario ampliado del ITBI...", flush=True)
+venta, obra_nueva = itbi["es_compraventa"], itbi["venta_en_lote_madre"]
+usada = venta & ~obra_nueva                                             # compraventas sin obra nueva
+es_vivienda = venta & (itbi["tipo_inmueble"] == "Vivienda")
+naturaleza, uso = itbi["naturaleza"].fillna(""), itbi["desc_uso_iptu"].fillna("").str.strip()
+con_credito = itbi["valor_financiado"].fillna(0) > 0
+prestamo_precio = (itbi["valor_financiado"] / itbi["valor_transaccion"]).where(venta & con_credito).clip(0, 1)
+# Precio de la vivienda comparado con las demás ventas de la ciudad en ese período (0 = la más barata, 1 = la más cara)
+puesto_precio = vivienda["relativo"].groupby(vivienda["periodo_idx"]).rank(pct=True).reindex(itbi.index)
+# Precio pagado / valor oficial de referencia, comparado con lo habitual en la ciudad en ese período
+vs_oficial = (itbi["valor_transaccion"] / itbi["valor_venal_ref_prop"].where(itbi["valor_venal_ref_prop"] > 0)).where(usada)
+vs_oficial = vs_oficial / vs_oficial.groupby(itbi["periodo_idx"]).transform("median")
+edad = (itbi["anio_transaccion"].astype(int) - itbi["anio_construccion"]).where(itbi["anio_construccion"] > 1800)
+calidad = (itbi["padrao_iptu"] % 10).where(itbi["padrao_iptu"].between(10, 29))       # IPTU: 0 = la más baja, 5 = la más alta
+marcas = pd.DataFrame({
+    # crédito
+    "credito": venta & con_credito, "credito_alto": venta & (prestamo_precio > 0.8),
+    "mcmv": venta & itbi["tipo_financiamiento"].fillna("").str.startswith("2."),       # programa de vivienda social
+    # precio
+    "baratas": puesto_precio <= 0.25, "caras": puesto_precio > 0.75, "bajo_oficial": vs_oficial < 0.7,
+    # tipo de transacción (el número es el código del ITBI)
+    "remates": itbi["tipo_transaccion"] == "Remate", "ejecuciones": itbi["tipo_transaccion"] == "Ejecución por deuda",
+    "dacion": naturaleza.str.match(r"12\."), "permutas": naturaleza.str.match(r"15\."),
+    "cesion": naturaleza.str.match(r"2\.|26\.|35\."), "empresas": naturaleza.str.match(r"20\.|21\.|23\.|24\.|25\.|40\."),
+    "herencia_divorcio": naturaleza.str.match(r"5\.Excesso|8\.|27\.|28\.|29\.|30\."),
+    "sentencias": naturaleza.str.match(r"34\.|5\.Adjudica"), "otros_actos": naturaleza.str.match(r"33\."),
+    # tipo de inmueble
+    "departamentos": usada & uso.str.match("APARTAMENTO|PRÉDIO DE APARTAMENTO"), "casas": usada & uso.str.match("RESID"),
+    "flats": usada & uso.str.match("FLAT"), "locales": usada & uso.str.match("LOJA"),
+    "oficinas": usada & uso.str.match("ESCRIT|PRÉDIO DE ESCRIT"), "cocheras": usada & uso.str.match("GARAGEM"),
+    "terrenos": usada & uso.str.match("TERRENO"), "industrias": usada & uso.str.match("IND|ARMAZ|OFICINA"),
+    "obra_nueva": venta & obra_nueva,
+    # tipo de vivienda
+    "viv_chicas": es_vivienda & (itbi["area_construida"] < 60), "viv_grandes": es_vivienda & (itbi["area_construida"] > 200),
+    "viv_nuevas": es_vivienda & edad.between(-2, 5), "viv_viejas": es_vivienda & (edad >= 40),
+    "viv_calidad_baja": es_vivienda & (calidad <= 1), "viv_calidad_alta": es_vivienda & (calidad >= 3),
+    # operación
+    "contado": venta & ~con_credito, "parte_inmueble": usada & (itbi["proporcion_transmitida"] < 99.5),
+    "reventa_rapida": itbi["reventa_rapida"]}).astype("int32")
+claves = [itbi["id_celda"], itbi["periodo_idx"]]
+diccionario = marcas.groupby(claves).sum()                              # cuántas hubo de cada tipo
+contadas = list(diccionario) + ["volumen"]
+# Las que no son conteos. Si no hubo ventas quedan vacías (salvo el volumen, que es cero)
+ventas_celda = venta.groupby(claves).sum()
+diccionario["share_credito"] = diccionario["credito"] / ventas_celda.where(ventas_celda > 0)
+diccionario["prestamo_precio"] = prestamo_precio.groupby(claves).mean()
+diccionario["dispersion_precio"] = vivienda["relativo"].groupby([vivienda["id_celda"], vivienda["periodo_idx"]]).std()
+diccionario["precio_vs_oficial"] = np.log(vs_oficial.where(vs_oficial.between(0.05, 20))).groupby(claves).median()
+pagado = itbi["valor_transaccion"].where(venta)                          # medido en "ventas medianas" de ese período
+diccionario["volumen"] = (pagado / pagado.groupby(itbi["periodo_idx"]).transform("median")).groupby(claves).sum()
+diccionario = diccionario.add_prefix("itbi_").add_suffix("_lag1")[list(ETIQUETAS_ITBI)].astype("float32").reset_index()
+diccionario["periodo_idx"] += 1                                         # lo que pasó en t-1 "se ve" desde el período t
+panel = panel.merge(diccionario, on=["id_celda", "periodo_idx"], how="left")
+contadas = [f"itbi_{c}_lag1" for c in contadas]
+panel[contadas] = panel[contadas].fillna(0)
+del itbi, vivienda, marcas, diccionario
 
 # --- Paso 6: indicadoras y guardado --------------------------------------------------
 panel["pandemia"] = panel["anio"].isin(ANIOS_PANDEMIA)

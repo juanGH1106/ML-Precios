@@ -84,7 +84,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   cita de McMillen et al. sobre agregar en el tiempo.
 
 ## DÓNDE QUEDAMOS (2026-12-08) — retomar desde acá
-- **Base final:** `data/processed/final/panel_semestre.parquet` (celda 200 m × semestre 2011–2022, 937.248 filas, 48
+- **Base final:** `data/processed/final/panel_semestre.parquet` (celda 200 m × semestre 2011–2022, 937.248 filas, 86
   columnas) + `DICCIONARIO.md`. La genera `05_panel.py`. **Para modelos y scatters: `fila_modelo == True`** (17
   semestres: pide crimen del semestre y del anterior). El panel tiene **todas** las celdas; las vacías se sacan solo
   en los scatters (Juan, 2026-12-08).
@@ -92,7 +92,8 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   mano) · `04` ITBI ubicado (~70% edificio, ~25% lote) · `05` panel · `06`–`07` GeoSampa (solo lo que
   cambia en el tiempo) · `08` mapa de calor y descriptivas · `09` scatter con efecto fijo y con FWL ·
   `10` scatter por tipo de transacción y de inmueble · `11` modelos (mejor conjunto, Lasso y
-  Ridge). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
+  Ridge) · `12` data mining del ITBI · `13` Random Forest y gradient boosting (`comun_modelos.py`: lo que
+  comparten los modelos). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
 - **Pregunta afinada (Juan, 2026-12-08):** ¿las *variaciones* en las ventas de propiedades formales ayudan a
   predecir las *variaciones* en las denuncias?
 - **Decidido (Azul, 2026-12-05):** todo a 200 m (ampliar radio del precio al final); modelos con
@@ -102,8 +103,10 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   - **Semestres** y **dummy de 2020** en todo. La dummy siempre está en el modelo (no compite en mejor conjunto).
   - Efecto fijo **clásico**: desvíos respecto del promedio de la celda. Para predecir, ese promedio se
     calcula solo con los años de entrenamiento.
-  - **Modelo lineal: mejor conjunto** (OLS, todas las combinaciones de las candidatas).
-  - **18 candidatas:** crimen del último semestre y del anteúltimo; transacciones del semestre anterior cruzadas
+  - **Modelo lineal: mejor conjunto** (OLS). Con 56 candidatas no se pueden probar todas las combinaciones: antes se
+    filtran las 16 variables del ITBI más relacionadas con el crimen en el entrenamiento (criterio de Claude).
+  - **56 candidatas:** crimen del último semestre y del anteúltimo; 38 variables nuevas del ITBI (crédito, precio, tipo
+    de transacción, de inmueble y de vivienda, operación: `DICCIONARIO_ITBI` en `comun.py`); transacciones del semestre anterior cruzadas
     {compraventa, remate o ejecución, otras} × {vivienda, comercio, otro}, con sus 6 totales; precio por m² de las
     viviendas (mediana de 12 meses, relativa a la ciudad). La obra nueva y los terrenos van en "otro".
   - **No perder filas:** en 2011, 2014 y 2018 falta el anteúltimo semestre y se repite el último (criterio de Claude
@@ -118,25 +121,31 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   - **Lasso y Ridge** (hechos 2026-12-08): primero se restan las medias de cada celda y después se estima sobre los
     desvíos, así no se penalizan los efectos fijos. La penalización se elige por el error promedio en las cuatro pruebas.
 - **Resultados (semestres, sin 2022):**
+  - **Data mining (`12`):** de 54 variables del ITBI, 2 pasan todas las pruebas. **Viviendas de calidad alta:** +0,028
+    delitos por venta (t = 3,4; en trimestres, 3,7). **Terrenos:** −0,082 (t = −3,9), pero en trimestres no se repite.
+    El crédito, nada. Con errores por zona y semestre a la vez, t = 2,4 y −2,8 (en trimestres, calidad alta 3,6).
   - **Mejor conjunto** elige solo las dos variables de crimen, en las cuatro pruebas. **El ITBI no entra** (tampoco
-    en logaritmos ni en trimestres).
-  - **Lasso y Ridge llegan a lo mismo:** Lasso 4,96; Ridge 4,94 (también sin datos inmobiliarios; en trimestres no
-    mejora). El mayor coeficiente inmobiliario es 0,04, contra 1,8 del crimen.
-  - **Error 4,96 contra 5,01 sin modelo, pero el modelo gana solo en 2020.** La dummy casi no cambia nada: solo actúa
+    en trimestres). **Significativa no es útil:** sumar las 2 no baja el error (4,963) y sumar las 54 lo sube (4,976).
+  - **Lasso y Ridge llegan a lo mismo:** Lasso 4,97; Ridge 4,95, y 4,94 sin datos inmobiliarios.
+  - **Árboles (`13`):** gradient boosting 4,94 con y sin ITBI; Random Forest 4,96 con ITBI y **4,93 sin (el mejor de
+    todos)**. Con el ITBI mezclado al azar (placebo) dan casi igual: no aporta información. Entre corridas cambian hasta
+    0,05. Ojo: no usar `HistGradientBoosting` (agrupa en 255 tramos y pierde las celdas extremas: 5,2).
+  - **Para decidir dónde patrullar:** el 5% de celdas con más riesgo tiene 41,8% de los delitos sin modelo, y 41,5% a 41,6%
+    con cualquier modelo.
+  - **Contra no usar modelo (5,01) se gana por poco (hasta 1,5%) y casi todo por 2020.** Random Forest también gana en 2021. La dummy casi no cambia nada: solo actúa
     en la prueba de 2021 (3,814 con dummy, 3,810 sin).
   - **Scatters:** las ventas del semestre anterior no predicen los delitos (0,004; error 0,005). Por tipo, solo los
     **terrenos**: −0,12 (0,03). Es una pista: en trimestres no pasa el placebo, y no mejora la predicción.
 - **Hallazgos en los datos:** ventas "en lote madre" desde 2019 (obra nueva con SQL del terreno; marcadas, sin
   precio); coordenadas por defecto en el crimen 2011–2014 (delitos de comisarías del interior; se
   excluyen en `05`); posible cambio de geocodificación del crimen en 2015 (pendiente 8).
-- **Presentación** (`Presentacion/nueva/`, 15 páginas): framework, motivación (mapa), descriptivas, scatter por
-  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, tres de resultados, referencias.
+- **Presentación** (`Presentacion/nueva/`, 17 páginas): framework, motivación (mapa), descriptivas, scatter por
+  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, data mining, cuatro de resultados, referencias.
   El mapa y las descriptivas usan todas las celdas.
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
 - **A completar a mano:** verificar fechas de estaciones con `verificado = no`.
-- **Próximo paso:** Random Forest y gradient boosting (con y sin ITBI), la prueba final en 2022 y una diapositiva de
-  recomendación. Preguntarle a Juan antes de usar 2022.
+- **Próximo paso:** la prueba final en 2022 (una sola vez; **preguntarle a Juan antes**) y una diapositiva de recomendación.
 - **Después, si hay tiempo:** medir el cambio de geocodificación de 2015; variables del IPTU que cambian en el
   tiempo (stock, usos, tasa de rotación = ventas / stock); celdas vecinas como robustez.
 

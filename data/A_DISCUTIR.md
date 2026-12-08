@@ -8,12 +8,13 @@
 ## Novedades para Azul (2026-12-08)
 - **Pregunta afinada:** ¿las *variaciones* en las ventas formales ayudan a predecir las *variaciones* en las denuncias?
 - **Pasamos a semestres** (Juan) y sumamos una dummy de 2020. El nivel se cambia en un solo lugar: `NIVEL` en `comun.py`.
-- **Cambió `05_panel.py`:** predecimos todos los delitos; hay variables nuevas (transacciones por tipo, precio de la
-  vivienda). La base es `panel_semestre.parquet`; para los modelos, usar `fila_modelo`.
-- **Modelos (`11_modelos.py`, ahora necesita `scikit-learn`):** mejor conjunto, Lasso y Ridge dependen solo del crimen
-  pasado; el ITBI no aporta (punto 10).
-- **Ojo con ese resultado:** los modelos le ganan a no usar modelo solo en 2020.
-- **Pista:** después de ventas de terrenos hay menos delitos, pero en trimestres no es robusto (punto 9).
+- **Cambió `05_panel.py`:** predecimos todos los delitos; hay 48 variables nuevas del ITBI (crédito, precio, tipo
+  de transacción, de inmueble y de vivienda). La base es `panel_semestre.parquet`; para los modelos, usar `fila_modelo`.
+- **Modelos (`11_modelos.py` y `13_arboles.py`; necesitan `scikit-learn`):** mejor conjunto, Lasso, Ridge, Random Forest y
+  gradient boosting quedan casi empatados. El ITBI no mejora ninguno (punto 10).
+- **Ojo con ese resultado:** los modelos le ganan a no usar modelo por poco (hasta 1,5%) y casi todo por 2020.
+- **Data mining del ITBI (`12_mineria_itbi.py`):** de 54 variables, la más robusta es **ventas de viviendas de calidad alta
+  → algo más de delitos después** (punto 11). El crédito, nada.
 - **Consigna del profesor:** resumen en `CLAUDE.md`. ¿Presentamos el viernes 11/12? Confirmar.
 - **Ojo:** el repo es público, también `context/` (propuesta y revisión de literatura). Los crudos van en `data/raw/`.
 
@@ -81,21 +82,49 @@
 - **Para qué:** un modelo que no se equivoca menos que eso no sirve.
 - **No es el efecto fijo:** ese es el promedio de la celda en *todos* los años de entrenamiento, y se resta a los
   datos antes de estimar.
+- **56 candidatas:** 2 de crimen y 54 del ITBI. Son 2⁵⁶ combinaciones: antes de mejor conjunto se filtran las 16 del ITBI
+  más relacionadas con el crimen en el entrenamiento.
 - **Resultado (`11_modelos.py`, sin 2022):** elige solo el crimen del último semestre y del anteúltimo, en las cuatro
-  pruebas. El ITBI no entra: con todas las candidatas el error no baja. En logaritmos y en trimestres, tampoco.
+  pruebas. El ITBI no entra: con todas las candidatas el error sube. En trimestres, igual.
 
 | Error (raíz del error cuadrático medio) | 2016 | 2019 | 2020 | 2021 | Promedio |
 |---|---|---|---|---|---|
 | Sin modelo: promedio de los últimos dos semestres | 4,02 | 6,45 | 5,76 | 3,80 | 5,01 |
-| Solo efecto fijo | 5,52 | 8,27 | 5,35 | 4,83 | 5,99 |
+| Solo efecto fijo | 5,51 | 8,27 | 5,34 | 4,83 | 5,99 |
 | **Mejor conjunto** | 4,11 | 6,67 | 5,26 | 3,81 | **4,96** |
-| OLS con las 18 candidatas | 4,11 | 6,67 | 5,26 | 3,82 | 4,96 |
-| Lasso | 4,11 | 6,67 | 5,26 | 3,82 | 4,96 |
-| Ridge | 4,15 | 6,64 | 5,14 | 3,84 | **4,94** |
+| Crimen pasado + las 2 significativas (punto 11) | 4,11 | 6,67 | 5,26 | 3,81 | 4,96 |
+| OLS con las 56 candidatas | 4,11 | 6,67 | 5,28 | 3,85 | 4,98 |
+| Lasso | 4,12 | 6,68 | 5,24 | 3,82 | 4,97 |
+| Ridge | 4,15 | 6,65 | 5,14 | 3,87 | 4,95 |
+| Ridge, solo crimen pasado | 4,15 | 6,64 | 5,14 | 3,84 | 4,94 |
+| Gradient boosting | 4,04 | 6,75 | 5,15 | 3,82 | 4,94 |
+| Gradient boosting, solo crimen pasado | 4,06 | 6,71 | 5,17 | 3,83 | 4,94 |
+| Random Forest | 4,20 | 6,88 | 4,97 | 3,78 | 4,96 |
+| Random Forest, solo crimen pasado | 4,09 | 6,76 | 5,12 | 3,75 | **4,93** |
 
-- **Lasso** deja varias variables del ITBI, pero con coeficientes casi nulos (el mayor, 0,04; el crimen, 1,8).
-- **Ridge** mejora apenas, y no por el ITBI: solo con crimen pasado también da 4,94. En trimestres no mejora.
-- **Problema:** los modelos le ganan a no usar modelo **solo en 2020**. Sin ese año, pierden (4,86 contra 4,75).
+- **Lasso y Ridge** dejan los coeficientes del ITBI casi en cero (el mayor, 0,07; el crimen, 1,7).
+- **Árboles:** con los datos del ITBI mezclados al azar (placebo) dan casi lo mismo: 4,957 contra 4,958 en Random Forest;
+  4,953 contra 4,941 en gradient boosting (entre corridas cambia hasta 0,05).
+- **Problema:** los modelos le ganan a no usar modelo por poco y **casi todo por 2020**. Sin ese año, pierden (4,86 contra
+  4,75). Solo Random Forest gana además en 2021.
+- **Para decidir dónde patrullar** (5% de celdas con más riesgo): sin modelo se capta 41,8% de los delitos; con cualquier
+  modelo, 41,5% a 41,6%.
+
+### 11. Data mining del ITBI: ¿alguna variable es significativa?
+- **Cómo:** 54 variables, de a una, con efecto fijo, dummy de 2020 y crimen pasado (`12_mineria_itbi.py`).
+- **El riesgo:** probando 54, unas 3 dan "significativas" por casualidad. Por eso se exige t > 3,3 (Bonferroni), que
+  aparezca en las dos mitades de la ciudad, que aguante sin extremos y que pase el placebo.
+
+| Estadístico t | Semestres | Trimestres | Placebo (semestres) |
+|---|---|---|---|
+| **Viviendas de calidad alta** (+0,028 delitos por venta) | 3,4 | 3,7 | 0,4 |
+| **Terrenos** (−0,082) | −3,9 | −1,6 | −1,0 |
+| Ventas con crédito | −0,7 | −0,3 | 0,1 |
+
+- **Lectura posible:** viviendas más caras atraen robos (98% de los delitos son robos y hurtos). No es una prueba causal.
+- **Ojo:** con errores agrupados por zona *y* semestre, t = 2,4 y −2,8: no superan 3,3 (son solo 15 semestres). En
+  trimestres, calidad alta sí (3,6).
+- **Significativa no es lo mismo que útil:** sumar las dos al modelo no baja el error.
 
 ### 8. Cambio en la geocodificación del crimen (2015)
 - **Problema:** algunos lugares "se mudan" de coordenada en 2015 (ej. Av. Olavo Fontoura: un punto
@@ -212,6 +241,7 @@
 | 2026-12-08 | **Precio de la vivienda:** mediana por m² de 12 meses, relativa a la ciudad; sin ventas → promedio de la celda (Juan) | En un solo trimestre faltaba en el 64% de los casos; lo relativo saca la inflación |
 | 2026-12-08 | **Estandarizar** igual en todos los modelos, con los años de entrenamiento (Juan) | Obligatorio en Lasso y Ridge; en OLS no cambia nada |
 | 2026-12-08 | **Lasso y Ridge:** la penalización con menor error promedio en las cuatro pruebas | Misma regla que el tamaño en mejor conjunto |
+| 2026-12-08 | **Ampliar el ITBI:** 38 variables más (crédito, precio, tipo de transacción, de inmueble y de vivienda) (Juan) | Buscar si alguna variable del ITBI es significativa |
 | 2026-12-08 | **Fuera de los modelos:** estacionalidad, crimen de las vecinas y variables de entorno (Juan) | No mejoraban la predicción (las vecinas sí, un poco, en logaritmos); con efectos fijos el entorno casi no varía |
 
 **Cómo se implementan 2013 y 2017 como faltantes (en el panel):**

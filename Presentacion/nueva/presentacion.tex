@@ -167,28 +167,27 @@
 \end{frame}
 
 % Estrategia para elegir el modelo --------------------
-% Al avanzar, pasar los pasos de "Vamos a hacer" a "Ya hicimos" (la numeración sigue en el segundo bloque).
 \begin{frame}{¿Cómo elegimos el mejor modelo?}
   \small
   \begin{columns}[t]
     \begin{column}{0.49\textwidth}
-      \begin{block}{Ya hicimos}
+      \begin{block}{Preparar}
         \begin{enumerate}
           \item \textbf{Predecir sin modelo, para comparar:} el promedio de los últimos dos semestres de la celda. Si un modelo no le gana, no sirve.
-          \item \textbf{Armar las candidatas:} 18 variables de crimen pasado, transacciones y precio.
+          \item \textbf{Armar las candidatas:} 2 variables de crimen pasado y 54 del ITBI.
           \item \textbf{Preparar los datos:} restar el promedio de cada celda (efecto fijo), sumar una dummy de 2020 y estandarizar.
-          \item \textbf{Mejor conjunto:} 262 mil combinaciones.
-          \item \textbf{Lasso y Ridge,} con las mismas variables.
         \end{enumerate}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{block}{Vamos a hacer}
+      \begin{block}{Comparar}
         \begin{enumerate}
-          \setcounter{enumi}{5}
+          \setcounter{enumi}{3}
+          \item \textbf{Mejor conjunto:} 262 mil modelos.
+          \item \textbf{Lasso y Ridge.}
           \item \textbf{Random Forest y gradient boosting,} por si la relación no es lineal.
-          \item \textbf{Con y sin datos inmobiliarios:} ¿baja el error? ¿elegimos mejor el 5\% de celdas con más delitos?
-          \item \textbf{Examen final:} probar en 2022, una sola vez.
+          \item \textbf{Cada modelo, con y sin datos inmobiliarios:} ¿baja el error?
+          \item \textbf{Examen final (falta):} probar en 2022, una sola vez.
         \end{enumerate}
       \end{block}
     \end{column}
@@ -198,31 +197,28 @@
   \resaltar{Gana el modelo con menor error en años que no vio.}
 \end{frame}
 
-% Números del cuadro: los imprime codes/10_scatter_por_tipo.py (Paso 5).
-\begin{frame}{Paso 2: 18 variables candidatas}
-  \small
-  \begin{itemize}
-    \item \textbf{Crimen pasado (2):} último semestre y anteúltimo.
-    \item \textbf{Transacciones del semestre anterior (15):} las 9 combinaciones del cuadro y sus 6 totales.
-    \item \textbf{Precio (1):} por m$^2$ de las viviendas en los últimos 12 meses, relativo a la ciudad.
-  \end{itemize}
-  \vspace{0.6em}
+% La lista completa de variables está en codes/comun.py (DICCIONARIO_ITBI) y en data/processed/final/DICCIONARIO.md
+\begin{frame}{Paso 2: 56 variables candidatas}
   \centering
-  \textbf{Transacciones, 2011--2022}\\[0.4em]
-  \begin{tabular}{@{}lrrrr@{}}
+  \small
+  \begin{tabular}{@{}lrl@{}}
     \toprule
-                       & Vivienda & Comercio & Otro    & Total \\
+    Grupo               & Variables & Por ejemplo \\
     \midrule
-    Compraventa        & 863.247  & 99.640   & 236.182 & 1.199.069 \\
-    Remate o ejecución & 26.193   & 4.016    & 5.036   & 35.245 \\
-    Otras              & 61.253   & 25.803   & 24.389  & 111.445 \\
+    Crimen pasado       & 2  & último semestre y anteúltimo \\
     \midrule
-    Total              & 950.693  & 129.459  & 265.607 & 1.345.759 \\
+    Crédito             & 5  & ventas con crédito, préstamo / precio \\
+    Precio              & 7  & precio por m$^2$, viviendas caras y baratas, volumen \\
+    Tipo de transacción & 9  & remates, ejecuciones, permutas, herencias y divorcios \\
+    Tipo de inmueble    & 9  & departamentos, casas, locales, terrenos, obra nueva \\
+    Tipo de vivienda    & 6  & nuevas, viejas, chicas, grandes, de calidad alta o baja \\
+    Operación           & 3  & al contado, reventas en menos de 2 años \\
+    Cruces              & 15 & transacción $\times$ inmueble: remates de viviendas, etc. \\
     \bottomrule
   \end{tabular}
-  \par\vspace{0.8em}
+  \par\vspace{1em}
   \raggedright
-  \nota{\scriptsize Inmuebles en ``Otro'': obra nueva, cocheras, terrenos e industrias. No usamos variables del entorno (parques, estaciones, favelas): con efectos fijos casi no varían.\par}
+  \nota{\scriptsize Las del ITBI miden el semestre anterior (el precio por m$^2$, los últimos 12 meses). No usamos variables del entorno (parques, estaciones, favelas): con efectos fijos casi no varían.\par}
 \end{frame}
 
 \begin{frame}{Validación: entrenar con el pasado, probar en el futuro}
@@ -261,7 +257,19 @@
 \end{frame}
 
 % Resultados -------------------------------------------
-% Figuras y números de las tres diapositivas que siguen: codes/11_modelos.py
+% Figura y números: codes/12_mineria_itbi.py
+\begin{frame}{Data mining: 2 de 54 variables del ITBI se relacionan con el crimen}
+  \centering
+  \includegraphics[width=0.79\textwidth]{figuras/mineria_itbi_semestre.pdf}
+  \par\vspace{0.2em}
+  \raggedright\small
+  \textbf{Viviendas de calidad alta:} 3 delitos más cada 100 ventas. En trimestres se repite.\\
+  \textbf{Terrenos:} 8 delitos menos cada 100 ventas. En trimestres no se repite.
+  \par\vspace{0.2em}
+  \nota{\scriptsize Cada variable por separado, con efecto fijo, dummy de 2020 y crimen pasado; errores por zonas de 2 km. Las dos aparecen en ambas mitades de la ciudad y pasan el placebo. Calidad alta: las tres categorías más altas del IPTU.\par}
+\end{frame}
+
+% Figuras y números de las dos diapositivas que siguen: codes/11_modelos.py
 \begin{frame}{Resultado: el mejor modelo usa solo crimen pasado}
   \centering
   \includegraphics[width=0.83\textwidth]{figuras/mejor_conjunto_semestre.pdf}
@@ -269,7 +277,7 @@
   \raggedright\small
   En las cuatro pruebas elige lo mismo: \textbf{los delitos del último semestre y del anteúltimo.}
   \par\vspace{0.4em}
-  \nota{\scriptsize Error: raíz del error cuadrático medio, en delitos por celda y semestre. Para cada tamaño, la mejor combinación en el entrenamiento. Sin modelo: el promedio de los últimos dos semestres. Con más de 12 variables se repite información.\par}
+  \nota{\scriptsize Error: raíz del error cuadrático medio, en delitos por celda y semestre. Antes filtramos las 16 variables del ITBI más relacionadas con el crimen en el entrenamiento. Sin modelo: promedio de los últimos dos semestres.\par}
 \end{frame}
 
 \begin{frame}{Resultado: Lasso y Ridge llegan a lo mismo}
@@ -277,11 +285,23 @@
   \includegraphics[width=0.9\textwidth]{figuras/lasso_ridge_semestre.pdf}
   \par\vspace{0.3em}
   \raggedright\small
-  \textbf{Todo el peso queda en el crimen pasado.} Sin datos inmobiliarios, Ridge también da 4,94.
+  \textbf{Todo el peso queda en el crimen pasado.} Sin datos inmobiliarios, Ridge baja a 4,94.
   \par\vspace{0.3em}
   \nota{\scriptsize Primero restamos el promedio de cada celda y estandarizamos; después penalizamos. Así no se penalizan los efectos fijos. Elegimos la penalización con menor error promedio. Coeficientes estimados con datos hasta 2021.\par}
 \end{frame}
 
+% Figura y números: codes/13_arboles.py
+\begin{frame}{Resultado: con y sin datos inmobiliarios, también con árboles}
+  \centering
+  \includegraphics[width=0.84\textwidth]{figuras/con_y_sin_itbi_semestre.pdf}
+  \par\vspace{0.3em}
+  \raggedright\small
+  \textbf{Ningún modelo mejora con los datos inmobiliarios.} En los árboles, da casi igual mezclarlos al azar.
+  \par\vspace{0.3em}
+  \nota{\scriptsize Los árboles promedian 3 corridas; entre una y otra, el error cambia hasta 0,05, lo mismo que entre modelos. Mezclados: los mismos datos, repartidos al azar entre celdas. Las mejoras frente a no usar modelo son menores al 2\%.\par}
+\end{frame}
+
+% Números: codes/11_modelos.py y codes/13_arboles.py
 \begin{frame}{Resultado: ¿le ganamos a no usar un modelo?}
   \centering
   \small
@@ -291,22 +311,24 @@
     \cmidrule(lr){2-6}
                                   & 2016 & 2019 & 2020 & 2021 & Promedio & 5\% de celdas \\
     \midrule
-    Sin modelo                    & \textbf{4,02} & \textbf{6,45} & 5,76 & \textbf{3,80} & 5,01 & \textbf{41,8\%} \\
-    Solo efecto fijo              & 5,52 & 8,27 & 5,35 & 4,83 & 5,99 & 39,5\% \\
-    Mejor conjunto: crimen pasado & 4,11 & 6,67 & 5,26 & 3,81 & 4,96 & 41,5\% \\
-    OLS con las 18 candidatas     & 4,11 & 6,67 & 5,26 & 3,82 & 4,96 & 41,5\% \\
-    Lasso                         & 4,11 & 6,67 & 5,26 & 3,82 & 4,96 & 41,5\% \\
-    Ridge                         & 4,15 & 6,64 & \textbf{5,14} & 3,84 & \textbf{4,94} & 41,5\% \\
+    Sin modelo                    & \textbf{4,02} & \textbf{6,45} & 5,76 & 3,80 & 5,01 & \textbf{41,8\%} \\
+    Solo efecto fijo              & 5,51 & 8,27 & 5,34 & 4,83 & 5,99 & 39,5\% \\
+    Mejor conjunto                & 4,11 & 6,67 & 5,26 & 3,81 & 4,96 & 41,5\% \\
+    Lasso                         & 4,12 & 6,68 & 5,24 & 3,82 & 4,97 & 41,5\% \\
+    Ridge                         & 4,15 & 6,65 & 5,14 & 3,87 & 4,95 & 41,5\% \\
+    Gradient boosting             & 4,04 & 6,75 & 5,15 & 3,82 & 4,94 & 41,5\% \\
+    Random Forest                 & 4,20 & 6,88 & \textbf{4,97} & 3,78 & 4,96 & 41,6\% \\
+    Random Forest, solo crimen pasado & 4,09 & 6,76 & 5,12 & \textbf{3,75} & \textbf{4,93} & 41,6\% \\
     \bottomrule
   \end{tabular}
-  \par\vspace{1.2em}
+  \par\vspace{0.6em}
   \raggedright
   \begin{itemize}
-    \item \textbf{Solo en 2020.} En los otros años alcanza con mirar los delitos del último año.
-    \item \textbf{Los datos inmobiliarios no bajan el error.}
+    \item \textbf{Por poco, y casi todo por 2020.} El mejor modelo se equivoca 1,5\% menos.
+    \item \textbf{Para elegir dónde patrullar, alcanza con mirar los delitos del último año.}
   \end{itemize}
-  \vspace{0.6em}
-  \nota{\scriptsize En negrita, el mejor. Última columna: parte de los delitos que ocurre en el 5\% de celdas con más riesgo previsto; acertando perfecto sería 46\%. La dummy de 2020 solo puede actuar al predecir 2021, y el error queda igual (3,81).\par}
+  \vspace{0.2em}
+  \nota{\scriptsize En negrita, el mejor. Última columna: parte de los delitos que ocurre en el 5\% de celdas con más riesgo previsto; acertando perfecto sería 46\%. Salvo aclaración, los modelos usan las 56 candidatas.\par}
 \end{frame}
 
 % Referencias ----------------------------------------
