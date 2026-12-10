@@ -18,6 +18,9 @@
 | `modelos/arboles_semestre.csv` | Resultados: error de Random Forest y gradient boosting, con y sin datos inmobiliarios | modelo | 6 | `13_arboles.py` |
 | `modelos/arboles_configuraciones_semestre.csv` | Resultados: todas las configuraciones probadas | configuración | 126 | `13_arboles.py` |
 | `modelos/mineria_itbi_semestre.csv` (y `_trimestre`) | Resultados: relación de cada variable del ITBI con los delitos siguientes | variable del ITBI | 54 | `12_mineria_itbi.py` |
+| `construccion_celda_anio.parquet` | Stock del IPTU y construcción nueva por celda y año (2011–2022) | celda × año | ~260 mil | `14_construccion.py` |
+| `modelos/construccion_semestre.csv` | Resultados: error de Lasso, Random Forest y gradient boosting con y sin construcción nueva, y placebo | modelo | 10 | `14_construccion.py` |
+| `modelos/construccion_configuraciones_semestre.csv` | Resultados: configuraciones de árboles probadas | configuración | — | `14_construccion.py` |
 | `grilla_200m.gpkg` | Grilla de celdas de 200 × 200 m (mapa) | celda | 39.052 | `00_grilla.py` |
 | `crimen_sp_geo.parquet` | Delitos dentro de São Paulo con coordenadas y celda | delito | 2.378.798 | `01_crimen_spsafe.py` |
 | `crimen_sin_coordenadas.parquet` | Delitos de comisarías de la capital sin coordenadas (no se usa) | delito | 976.448 | `01_crimen_spsafe.py` |
@@ -81,3 +84,11 @@ Una guía de ITBI por fila (2006–2022; hay fechas de transacción desde 1994).
 ## `variables_geosampa.parquet`
 Celda × año, medidas al 1 de enero: estaciones, corredores de colectivo, shoppings, parques,
 favelas, ZEIS y ejes de estructuración. Se describen en `final/DICCIONARIO.md` (sección 6).
+
+## `construccion_celda_anio.parquet`
+Una fila por celda y año (2011–2022), del catastro del IPTU ubicado en la grilla (edificio → lote → manzana).
+- `unidades`, `m2`, `unidades_edificios`: stock al 1 de enero (todas las unidades, m² construidos, unidades en condominio).
+- `unidades_nuevas`, `m2_nuevos`, `unidades_nuevas_edificios`: aumento respecto del año anterior (bajas = 0; 2011 vacío).
+- Ojo: en 2021 el catastro "pierde" unidades en más de la mitad de las celdas (cambio del registro). Las categorías de
+  uso (`tipo_uso`) cambian de nombre en 2016: no usarlas para comparar años.
+

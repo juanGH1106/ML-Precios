@@ -1,0 +1,11 @@
+modelo,2016,2019,2020,2021,promedio,capturados_5pct,corrida_minima,corrida_maxima
+Lasso (solo crimen pasado),4.1133,6.6654,5.2609,3.8141,4.9634,0.4152,,
+Lasso (con construcción),4.1132,6.6654,5.2611,3.8142,4.9635,0.4157,,
+Lasso (construcción mezclada),4.1132,6.6653,5.2609,3.8141,4.9634,0.4152,,
+Sin modelo,4.0164,6.4473,5.7628,3.795,5.0054,0.4178,,
+Gradient boosting (con construcción),4.0693,6.7226,5.1831,3.8171,4.948,0.4146,4.9404,4.9662
+Gradient boosting (construcción mezclada),4.0846,6.7129,5.1368,3.8178,4.938,0.4147,4.9349,4.9563
+Gradient boosting (solo crimen pasado),4.061,6.7095,5.1714,3.8281,4.9425,0.4147,4.9401,4.9538
+Random Forest (con construcción),4.2283,6.8494,5.0568,3.7934,4.982,0.4157,4.9747,5.0042
+Random Forest (construcción mezclada),4.2307,6.8175,5.0801,3.8046,4.9833,0.4155,4.9839,4.9993
+Random Forest (solo crimen pasado),4.0874,6.7574,5.1225,3.7498,4.9293,0.4156,4.9305,4.9337

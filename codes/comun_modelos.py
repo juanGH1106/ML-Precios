@@ -40,10 +40,12 @@ print(f"{len(panel):,} filas: {panel['id_celda'].nunique():,} celdas × {panel['
 
 
 # --- Preparar los datos --------------------------------------------------
-def preparar(anio_prueba):
+def preparar(anio_prueba, candidatas=None):
     """Separa entrenamiento (todos los años anteriores) y prueba, saca el efecto fijo y la dummy, y estandariza.
-    Todo se calcula SOLO con el entrenamiento: si no, se filtraría el futuro."""
-    columnas = [OBJETIVO] + CANDIDATAS
+    Todo se calcula SOLO con el entrenamiento: si no, se filtraría el futuro.
+    candidatas: qué variables preparar. Si no se dice nada, las 56 de siempre (14_construccion.py usa otras)."""
+    variables = CANDIDATAS if candidatas is None else candidatas
+    columnas = [OBJETIVO] + variables
     entrenar, probar = panel[panel["anio"] < anio_prueba], panel[panel["anio"] == anio_prueba]
     promedio = entrenar.groupby("id_celda")[columnas].mean()        # el efecto fijo: un promedio por celda
     preparados = []
@@ -59,9 +61,9 @@ def preparar(anio_prueba):
         efecto_dummy = (preparados[0].T @ dummy) / (dummy @ dummy)
         preparados[0] = preparados[0] - np.outer(dummy, efecto_dummy)           # teorema FWL
         preparados[1] = preparados[1] + es_dummy.mean() * efecto_dummy          # en la prueba la dummy vale cero
-    escala = preparados[0][CANDIDATAS].std()
+    escala = preparados[0][variables].std()
     for datos in preparados:
-        datos[CANDIDATAS] /= escala
+        datos[variables] /= escala
     # "Nivel" de cada celda: lo que predice el modelo si las candidatas están en su promedio
     return *preparados, promedio[OBJETIVO] - es_dummy.mean() * efecto_dummy[OBJETIVO]
 

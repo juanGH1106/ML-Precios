@@ -1,9 +1,20 @@
 # A discutir
 
 > Formato: breve. Cada punto = problema · por qué importa · opciones · propuesta.
-> Al decidir algo, pasarlo a "Decidido" con fecha y motivo. Última actualización: 2026-12-08.
+> Al decidir algo, pasarlo a "Decidido" con fecha y motivo. Última actualización: 2026-12-09.
 
 ---
+
+## Novedades para Juan (Azul, 2026-12-09)
+- **Construcción nueva (IPTU) → tampoco mejora** (`14_construccion.py`, punto 12). Lasso, Random Forest y gradient boosting
+  con crimen pasado + 3 variables de construcción: igual o peor que solo crimen pasado; el placebo da igual.
+- **`comun_modelos.py`:** `preparar(anio, candidatas)` acepta otras variables. Sin ese argumento, todo igual que antes.
+- **Pruebas exploratorias (no están en scripts):**
+  - Plazo largo (mercado 2011–16 → crimen 2018–19): el ITBI reduce ~2% del error que queda. Muy poco.
+  - ¿Qué celdas estarán en el 10% que más aumenta su crimen? Validando con otras zonas, el ITBI parece servir (AUC
+    0,700 → 0,727, pasa el placebo). **Validando en el tiempo desaparece** (2019: 0,714 → 0,711; 2021: 0,705 → 0,698).
+    Sirve como lección: validar con otras zonas de la misma época engaña.
+- **Para el viernes:** el resultado es negativo pero robusto. Le mandamos un mail a Ignacio para charlarlo.
 
 ## Novedades para Azul (2026-12-08)
 - **Pregunta afinada:** ¿las *variaciones* en las ventas formales ayudan a predecir las *variaciones* en las denuncias?
@@ -109,6 +120,21 @@
   4,75). Solo Random Forest gana además en 2021.
 - **Para decidir dónde patrullar** (5% de celdas con más riesgo): sin modelo se capta 41,8% de los delitos; con cualquier
   modelo, 41,5% a 41,6%.
+
+### 12. Construcción nueva (IPTU): ¿ayuda a predecir? → **no** (Azul, 2026-12-09)
+- **Idea:** más edificios → más gente y comercios → más robos. Es el único dato del mercado que no son ventas.
+- **Variables (cambios, log(1 + x)):** unidades nuevas, m² nuevos y unidades nuevas en edificios. Año A: catastro de A − A−1.
+- **Poca variación en el tiempo:** solo el 3,6% de la variación del stock es dentro de cada celda; hay construcción nueva
+  en el 5,9% de las filas.
+
+| Error promedio | Solo crimen pasado | + construcción | Placebo |
+|---|---|---|---|
+| Lasso | 4,963 | 4,963 | 4,963 |
+| Random Forest | 4,929 | 4,982 | 4,983 |
+| Gradient boosting | 4,943 | 4,948 | 4,938 |
+
+- **Lectura:** no aporta. En los árboles empeora igual que el placebo (más variables sin información = más ruido).
+- **Pendiente (opcional):** evaluar solo en celdas con construcción grande (donde tendría sentido que pese).
 
 ### 11. Data mining del ITBI: ¿alguna variable es significativa?
 - **Cómo:** 54 variables, de a una, con efecto fijo, dummy de 2020 y crimen pasado (`12_mineria_itbi.py`).

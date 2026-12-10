@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-09 (`14_construccion.py`: ¿la construcción nueva del IPTU ayuda a predecir?; `preparar` de `comun_modelos.py` acepta otras variables); 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -24,8 +24,9 @@ por ejemplo: `python codes/00_grilla.py`.
 | `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…); viviendas por transacción y remates por inmueble | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion`, `scatter_tipo_inmueble`, `scatter_vivienda_por_transaccion` y `scatter_remate_por_inmueble` (`.pdf` y `.png`) | ~30 s |
 | `11_modelos.py` | Elige el mejor modelo lineal: mejor conjunto, Lasso y Ridge con 56 candidatas, comparados con una predicción sin modelo | `05` (o nada: el panel está en git) | En `modelos/`: `comparacion`, `mejor_conjunto`, `lasso_ridge` y `coeficientes` (`_semestre.csv`). Figuras `mejor_conjunto_semestre` y `lasso_ridge_semestre` | ~40 s |
 | `12_mineria_itbi.py` | Data mining: prueba de a una las 54 variables del ITBI para ver si alguna se relaciona con los delitos del semestre siguiente | `05` (o nada: el panel está en git) | `modelos/mineria_itbi_semestre.csv` y la figura `mineria_itbi_semestre` | ~20 s |
-| `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo) | — | — | — |
+| `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo). `preparar(anio, candidatas)` puede preparar otras variables (lo usa `14`) | — | — | — |
 | `13_arboles.py` | Random Forest y gradient boosting, con y sin datos inmobiliarios | `11` | `modelos/arboles_semestre.csv`, `modelos/arboles_configuraciones_semestre.csv` y la figura `con_y_sin_itbi_semestre` | ~50 min |
+| `14_construccion.py` | ¿La construcción nueva (del IPTU) ayuda a predecir el crimen? Lasso, Random Forest y gradient boosting con y sin construcción, y placebo | `03`, `04` (puntos de lotes en `data/interim/`), `05` | `construccion_celda_anio.parquet`; en `modelos/`: `construccion_semestre.csv` y `construccion_configuraciones_semestre.csv`; figura `con_y_sin_construccion_semestre` | ~5 min (~15 la 1ª vez) |
 
 ---
 
@@ -333,3 +334,20 @@ Random Forest y gradient boosting, por si la relación no es lineal. Todo lo dem
 
 **Resultado:** gradient boosting 4,94 (con y sin datos inmobiliarios); Random Forest 4,96 con y **4,93 sin**, el menor de
 todos. Con los datos mezclados da casi lo mismo. Entre corridas el error cambia hasta 0,05: los modelos están empatados.
+
+## `14_construccion.py`
+¿La **construcción nueva** ayuda a predecir el crimen, una vez que conocemos el crimen pasado? Idea: más edificios → más
+gente y más comercios → más blancos para robos. Todo igual que en `11` y `13` (`comun_modelos.py`): mismas filas,
+efecto fijo de celda, dummy de 2020, pruebas 2016/2019/2020/2021, mismas medidas y parámetros. No usa 2022.
+1. **Construcción por celda y año:** ubica cada inmueble del IPTU 2011–2022 en su celda (edificio → lote → manzana,
+   como las ventas en `04`; 99,7–99,9% ubicados) y suma unidades, m² construidos y unidades en edificios.
+2. **Tres variables (solo cambios, en log(1 + x)):** unidades nuevas, m² nuevos y unidades nuevas en edificios. Para el
+   año A: catastro de A menos catastro de A−1 (lo construido el año anterior; ya se conoce al empezar A). Solo aumentos:
+   las bajas son casi siempre cambios del registro (2021). No se usa el tipo de uso: las categorías cambian de nombre en 2016.
+3. **Modelos:** Lasso, Random Forest y gradient boosting; cada uno solo con crimen pasado, con crimen pasado + construcción
+   y con la construcción mezclada al azar (placebo).
+
+**Resultado (error promedio):** Lasso 4,9634 sin y 4,9635 con construcción; Random Forest 4,93 sin y 4,98 con; gradient
+boosting 4,94 sin y 4,95 con. El placebo da igual o mejor. **La construcción nueva no mejora la predicción.** Las versiones
+"solo crimen pasado" reproducen exactamente los números de `11` y `13`.
+

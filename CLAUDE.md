@@ -83,7 +83,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
 - Muchos ceros con celdas de 200 m (~1 delito por celda-mes en celdas con delitos, 2019) → refuerza la
   cita de McMillen et al. sobre agregar en el tiempo.
 
-## DÓNDE QUEDAMOS (2026-12-08) — retomar desde acá
+## DÓNDE QUEDAMOS (2026-12-09) — retomar desde acá
 - **Base final:** `data/processed/final/panel_semestre.parquet` (celda 200 m × semestre 2011–2022, 937.248 filas, 86
   columnas) + `DICCIONARIO.md`. La genera `05_panel.py`. **Para modelos y scatters: `fila_modelo == True`** (17
   semestres: pide crimen del semestre y del anterior). El panel tiene **todas** las celdas; las vacías se sacan solo
@@ -93,7 +93,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   cambia en el tiempo) · `08` mapa de calor y descriptivas · `09` scatter con efecto fijo y con FWL ·
   `10` scatter por tipo de transacción y de inmueble · `11` modelos (mejor conjunto, Lasso y
   Ridge) · `12` data mining del ITBI · `13` Random Forest y gradient boosting (`comun_modelos.py`: lo que
-  comparten los modelos). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
+  comparten los modelos) · `14` construcción nueva del IPTU (Lasso, RF y GB con y sin construcción). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
 - **Pregunta afinada (Juan, 2026-12-08):** ¿las *variaciones* en las ventas de propiedades formales ayudan a
   predecir las *variaciones* en las denuncias?
 - **Decidido (Azul, 2026-12-05):** todo a 200 m (ampliar radio del precio al final); modelos con
@@ -145,9 +145,34 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
 - **A completar a mano:** verificar fechas de estaciones con `verificado = no`.
-- **Próximo paso:** la prueba final en 2022 (una sola vez; **preguntarle a Juan antes**) y una diapositiva de recomendación.
-- **Después, si hay tiempo:** medir el cambio de geocodificación de 2015; variables del IPTU que cambian en el
-  tiempo (stock, usos, tasa de rotación = ventas / stock); celdas vecinas como robustez.
+- **Sesión 2026-12-09 (Azul):**
+  - **Dónde se trabaja:** Azul trabaja en la carpeta del drive (`tp final`) y sube al repo solo lo que valga la pena.
+    El drive se sincronizó con el repo ese día (los archivos viejos del drive quedaron en `_respaldo_drive_2026-12-05/`,
+    que no va al repo). En la compu de Azul se instaló `scikit-learn`.
+  - **Construcción nueva (`14_construccion.py`) → tampoco mejora.** El IPTU 2011–2022 se ubica en la grilla (edificio →
+    lote → manzana, 99,7–99,9%) → `construccion_celda_anio.parquet`. Tres variables de **cambio** (log(1 + x)): unidades
+    nuevas, m² nuevos y unidades nuevas en edificios; año A = catastro de A − A−1; solo aumentos (bajas = cambios del
+    registro, sobre todo 2021). No se usa `tipo_uso`: las categorías cambian de nombre en 2016. Error promedio, sin / con
+    construcción / placebo: Lasso 4,963 / 4,963 / 4,963; RF 4,929 / 4,982 / 4,983; GB 4,943 / 4,948 / 4,938. Las versiones
+    "solo crimen pasado" reproducen exactamente `11` y `13`. Gráfico `con_y_sin_construccion_semestre` (como el de la
+    slide 14, en naranja). Poca variación en el tiempo: 3,6% de la variación del stock es dentro de la celda; hay
+    construcción nueva en el 5,9% de las filas. Detalle: punto 12 de `A_DISCUTIR.md`.
+  - **`comun_modelos.py`:** `preparar(anio, candidatas=None)`; sin el argumento usa las 56 de siempre.
+  - **Pruebas exploratorias (sin script; no están en el repo):**
+    - Plazo largo (mercado 2011–16 → crimen 2018–19, una fila por celda, validación por bloques espaciales de 2 km): el
+      ITBI reduce ~2% del error que queda; ITBI + IPTU ~4% (casi todo por la densidad, que el efecto fijo absorbe).
+      Escala de 1 km: no cambia nada.
+    - **¿Qué celdas estarán en el 10% que más aumenta su crimen?** (clasificación, gradient boosting). Con validación
+      por zonas, el ITBI parece servir (AUC 0,700 → 0,727, pasa el placebo; lo que más aporta es el nivel de precio).
+      **Con validación en el tiempo desaparece** (2016→2019: 0,714 → 0,711; 2018→2021: 0,705 → 0,698). Lección para la
+      presentación: validar con otras zonas de la misma época engaña.
+  - **Conclusión hasta hoy:** el resultado es negativo pero robusto (5 modelos, placebo, varios horizontes y escalas, y
+    otra señal del mercado: la construcción). Azul le escribe a Ignacio (el profe) para charlar qué presentar el viernes.
+- **Próximo paso:** decidir con Ignacio cómo presentar el resultado negativo; la prueba final en 2022 (una sola vez;
+  **preguntarle a Juan antes**) y una diapositiva de recomendación (para decidir dónde patrullar alcanza con el crimen
+  pasado). Posible slide: con y sin construcción, junto a la 14.
+- **Después, si hay tiempo:** evaluar la construcción solo en celdas con obras grandes; medir el cambio de
+  geocodificación de 2015; tasa de rotación (ventas / stock del IPTU); celdas vecinas como robustez.
 
 ## Decisiones tomadas sobre crimen (2026-12-04) — aplicar en el armado del panel
 - **Período 2011–2022.** No se geocodifica 2006–2010.
