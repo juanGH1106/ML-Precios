@@ -121,6 +121,17 @@
 - **Para decidir dónde patrullar** (5% de celdas con más riesgo): sin modelo se capta 41,8% de los delitos; con cualquier
   modelo, 41,5% a 41,6%.
 
+### 13. ¿El promedio esconde zonas donde el ITBI sí ayuda? → **no se ve** (pedido de Ignacio, 2026-12-10)
+- **Qué se hizo:** `15_errores_espaciales.py`. Random Forest con y sin ITBI y placebo; error de cada celda en sus 8 semestres de prueba; mapas, distribución y grupos.
+- **Resultados:**
+  - El mapa del cambio con ITBI parece "sal y pimienta", igual que el del placebo (correlación celda a celda 0,68).
+  - **No se repite en el tiempo:** la correlación del cambio entre años de prueba es ~0 (−0,00 a 0,03). Una celda que mejora en 2016 no mejora en 2019.
+  - Mejora en 29% de las celdas y empeora en 25%; el 46% no cambia (sin ventas ni delitos).
+  - **Por grupos:** el error empeora en las 628 celdas con más de 40 delitos por año (20 por semestre) (centro); en el resto mejora un poco, pero casi todo es 2020 (en 2021 empeora). El placebo hace lo mismo.
+- **Trimestres (`NIVEL_TP=trimestre`): lo mismo, más claro.** Error total 3,040 sin ITBI, 3,071 con, 3,053 placebo. Correlación entre años 0,01–0,06; con el placebo 0,64. En las 628 celdas más violentas el ITBI empeora casi 3 veces más que el placebo (0,19 contra 0,07); en el resto, cambios de ~0.
+- **Para la presentación:** la heterogeneidad que se ve es ruido del modelo, no zonas donde el mercado informe.
+- **Pendiente:** ¿agregar el mapa a 1 km para que se vean mejor las zonas?
+
 ### 12. Construcción nueva (IPTU): ¿ayuda a predecir? → **no** (Azul, 2026-12-09)
 - **Idea:** más edificios → más gente y comercios → más robos. Es el único dato del mercado que no son ventas.
 - **Variables (cambios, log(1 + x)):** unidades nuevas, m² nuevos y unidades nuevas en edificios. Año A: catastro de A − A−1.

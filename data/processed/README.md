@@ -21,6 +21,8 @@
 | `construccion_celda_anio.parquet` | Stock del IPTU y construcción nueva por celda y año (2011–2022) | celda × año | ~260 mil | `14_construccion.py` |
 | `modelos/construccion_semestre.csv` | Resultados: error de Lasso, Random Forest y gradient boosting con y sin construcción nueva, y placebo | modelo | 10 | `14_construccion.py` |
 | `modelos/construccion_configuraciones_semestre.csv` | Resultados: configuraciones de árboles probadas | configuración | — | `14_construccion.py` |
+| `modelos/predicciones_rf_semestre.parquet` (y `_trimestre`) | Predicciones del Random Forest sin ITBI, con ITBI y placebo, en las pruebas 2016/2019/2020/2021 | celda × período de prueba | 312.416 (624.832 en trimestres) | `15_errores_espaciales.py` |
+| `modelos/errores_por_celda_semestre.csv` (y `_trimestre`) | Error de cada celda sin ITBI, con ITBI y placebo, y su cambio; delitos y ventas por año en 2011–2015 | celda | 39.052 | `15_errores_espaciales.py` |
 | `grilla_200m.gpkg` | Grilla de celdas de 200 × 200 m (mapa) | celda | 39.052 | `00_grilla.py` |
 | `crimen_sp_geo.parquet` | Delitos dentro de São Paulo con coordenadas y celda | delito | 2.378.798 | `01_crimen_spsafe.py` |
 | `crimen_sin_coordenadas.parquet` | Delitos de comisarías de la capital sin coordenadas (no se usa) | delito | 976.448 | `01_crimen_spsafe.py` |

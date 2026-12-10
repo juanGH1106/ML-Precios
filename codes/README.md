@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-09 (`14_construccion.py`: ¿la construcción nueva del IPTU ayuda a predecir?; `preparar` de `comun_modelos.py` acepta otras variables); 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-10 (`15_errores_espaciales.py`: dónde de la ciudad mejora o empeora la predicción con el ITBI, pedido de Ignacio); 2026-12-09 (`14_construccion.py`: ¿la construcción nueva del IPTU ayuda a predecir?; `preparar` de `comun_modelos.py` acepta otras variables); 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -27,6 +27,7 @@ por ejemplo: `python codes/00_grilla.py`.
 | `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo). `preparar(anio, candidatas)` puede preparar otras variables (lo usa `14`) | — | — | — |
 | `13_arboles.py` | Random Forest y gradient boosting, con y sin datos inmobiliarios | `11` | `modelos/arboles_semestre.csv`, `modelos/arboles_configuraciones_semestre.csv` y la figura `con_y_sin_itbi_semestre` | ~50 min |
 | `14_construccion.py` | ¿La construcción nueva (del IPTU) ayuda a predecir el crimen? Lasso, Random Forest y gradient boosting con y sin construcción, y placebo | `03`, `04` (puntos de lotes en `data/interim/`), `05` | `construccion_celda_anio.parquet`; en `modelos/`: `construccion_semestre.csv` y `construccion_configuraciones_semestre.csv`; figura `con_y_sin_construccion_semestre` | ~5 min (~15 la 1ª vez) |
+| `15_errores_espaciales.py` | Error del Random Forest celda por celda, con y sin ITBI y con placebo: mapas, distribución del cambio y grupos de celdas | `05` | `modelos/predicciones_rf_semestre.parquet`, `modelos/errores_por_celda_semestre.csv`; figuras `mapa_errores_rf`, `distribucion_errores_rf`, `errores_por_grupo_rf` | ~15 min la 1ª vez (después ~1 min) |
 
 ---
 
@@ -36,7 +37,7 @@ Tiene lo que comparten todos los scripts, para que no haya diferencias entre bas
   de los crudos grandes (`CARPETA_SPSAFE`, `CARPETA_ITBI`, `CARPETA_GEOSAMPA`, `CARPETA_IPTU_ZIPS`,
   `CARPETA_CAPAS`). Son relativas a la raíz del repo: el código corre igual en cualquier compu.
   **Ninguna ruta se escribe en los scripts**: si un archivo cambia de lugar, se cambia acá.
-- **Tiempo:** `NIVEL` (semestre; para probar con trimestres se cambia acá y se corren 05, 09, 10 y 11), `ANIO_DUMMY`
+- **Tiempo:** `NIVEL` (semestre; se puede cambiar para un solo script con la variable de entorno `NIVEL_TP`; para probar con trimestres se cambia acá y se corren 05, 09, 10 y 11), `ANIO_DUMMY`
   (2020) y `ANIO_GUARDADO` (2022). `PANEL` es la base final de ese nivel.
 - **Parámetros de la grilla:** tamaño de celda (`TAMANIO_CELDA = 200` metros) y proyección en metros
   (`CRS_METROS = 31983`, SIRGAS 2000 / UTM 23S).
@@ -351,3 +352,18 @@ efecto fijo de celda, dummy de 2020, pruebas 2016/2019/2020/2021, mismas medidas
 boosting 4,94 sin y 4,95 con. El placebo da igual o mejor. **La construcción nueva no mejora la predicción.** Las versiones
 "solo crimen pasado" reproducen exactamente los números de `11` y `13`.
 
+## `15_errores_espaciales.py`
+Pedido de Ignacio (2026-12-10): el error promedio puede esconder mucha diferencia entre zonas de la ciudad. ¿**Dónde**
+mejora y dónde empeora la predicción al sumar el ITBI?
+1. **Predicciones:** el Random Forest de `13` (hojas de 20, promedio de 3 corridas), en las pruebas 2016/2019/2020/2021,
+   solo con crimen pasado, con las 56 variables y con el ITBI mezclado al azar (placebo). Se guardan en
+   `predicciones_rf_semestre.parquet`; si el archivo existe, no se vuelven a correr los modelos.
+2. **Error de cada celda:** raíz del error cuadrático medio en sus 8 semestres de prueba. Cambio = error con ITBI − error
+   sin ITBI (negativo = mejora). El placebo es la vara: muestra cuánto "mejora" o "empeora" aparece solo por azar.
+3. **Figuras:** tres mapas (error sin ITBI, cambio con ITBI, cambio con placebo), la distribución del cambio entre celdas
+   y el aporte al cambio del error según cuánto crimen y cuántas ventas tenía la celda en 2011–2015 (antes de las pruebas).
+4. **Imprime** qué parte de las celdas mejora o empeora, si las mejoras se repiten entre años de prueba y si coinciden
+   con las del placebo.
+5. **Dos versiones:** semestral (por defecto) y trimestral: `NIVEL_TP=trimestre python codes/15_errores_espaciales.py`
+   (en Git Bash o en la Mac). Los archivos terminan en `_semestre` o `_trimestre`. Los grupos se arman con delitos y
+   ventas **por año**, así son las mismas celdas en las dos versiones.

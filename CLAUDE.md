@@ -93,7 +93,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   cambia en el tiempo) · `08` mapa de calor y descriptivas · `09` scatter con efecto fijo y con FWL ·
   `10` scatter por tipo de transacción y de inmueble · `11` modelos (mejor conjunto, Lasso y
   Ridge) · `12` data mining del ITBI · `13` Random Forest y gradient boosting (`comun_modelos.py`: lo que
-  comparten los modelos) · `14` construcción nueva del IPTU (Lasso, RF y GB con y sin construcción). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
+  comparten los modelos) · `14` construcción nueva del IPTU (Lasso, RF y GB con y sin construcción) · `15` error por celda del RF con y sin ITBI (mapas). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
 - **Pregunta afinada (Juan, 2026-12-08):** ¿las *variaciones* en las ventas de propiedades formales ayudan a
   predecir las *variaciones* en las denuncias?
 - **Decidido (Azul, 2026-12-05):** todo a 200 m (ampliar radio del precio al final); modelos con
@@ -168,6 +168,11 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
       presentación: validar con otras zonas de la misma época engaña.
   - **Conclusión hasta hoy:** el resultado es negativo pero robusto (5 modelos, placebo, varios horizontes y escalas, y
     otra señal del mercado: la construcción). Azul le escribe a Ignacio (el profe) para charlar qué presentar el viernes.
+- **Sesión 2026-12-10 (Azul): ¿dónde mejora o empeora con el ITBI? (pedido de Ignacio)** → `15_errores_espaciales.py`
+  (Random Forest, error por celda, mapas con placebo). No hay zonas estables: el cambio por celda no se repite entre
+  años de prueba (correlación ~0) y se parece al del placebo. Empeora en las ~630 celdas más violentas; en el resto mejora
+  apenas, casi solo en 2020. En trimestres, igual (`NIVEL_TP=trimestre`; `comun.py` lee esa variable de entorno
+  para correr un script en otro nivel sin tocar `NIVEL`). Detalle: punto 13 de `A_DISCUTIR.md`.
 - **Próximo paso:** decidir con Ignacio cómo presentar el resultado negativo; la prueba final en 2022 (una sola vez;
   **preguntarle a Juan antes**) y una diapositiva de recomendación (para decidir dónde patrullar alcanza con el crimen
   pasado). Posible slide: con y sin construcción, junto a la 14.

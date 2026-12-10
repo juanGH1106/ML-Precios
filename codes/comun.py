@@ -4,6 +4,7 @@
 # No se corre solo: los otros scripts lo "importan" con  `from comun import ...`
 # Si se cambia algo acá (por ejemplo el tamaño de la celda), cambia en todo el proyecto.
 # =============================================================================
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -28,7 +29,9 @@ CARPETA_CAPAS = CARPETA_GEOSAMPA / "capas"               # capas auxiliares de G
 
 # --- Tiempo (decidido 2026-12-08: semestres; el trimestre queda como robustez) -------------------
 # Para cambiar de nivel: cambiar NIVEL acá y volver a correr 05, 09, 10 y 11.
-NIVEL = "semestre"                  # "mes", "trimestre", "semestre" o "anio"
+# Para correr UN script en otro nivel sin tocar este archivo (ej. la versión trimestral de 15):
+#   NIVEL_TP=trimestre python codes/15_errores_espaciales.py      (en la terminal de Mac o en Git Bash)
+NIVEL = os.environ.get("NIVEL_TP", "semestre")   # "mes", "trimestre", "semestre" o "anio"
 ANIO_INICIO, ANIO_FIN = 2011, 2022
 ANIO_DUMMY = 2020                   # pandemia: este año lleva su propia dummy en los scatters y en los modelos
 ANIO_GUARDADO = 2022                # la prueba final: no se usa ni en los scatters ni para elegir el modelo
