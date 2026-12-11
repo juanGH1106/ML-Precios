@@ -243,8 +243,8 @@
         \begin{enumerate}
           \setcounter{enumi}{4}
           \item \textbf{Seis modelos:} mejor conjunto (OLS), Lasso, Ridge, Random Forest, gradient boosting y logit de elección de celda.
-          \item \textbf{Cada uno con y sin ITBI,} y con el ITBI mezclado al azar (placebo).
-          \item \textbf{¿Dónde?} El error celda por celda y por tipo de celda.
+          \item \textbf{Cada uno con y sin ITBI,}
+          \item \textbf{Geografía del error:} El error celda por celda y por tipo de celda.
           \item \textbf{Examen final (falta):} probar en 2022, una sola vez.
         \end{enumerate}
       \end{block}
@@ -284,7 +284,7 @@
 
 % Resultados -------------------------------------------
 % Figura y números: codes/12_mineria_itbi.py
-\begin{frame}{Una por una: 2 de 54 variables del ITBI se relacionan con el crimen}
+\begin{frame}{Significatividad de las variables del ITBI}
   \centering
   \includegraphics[width=0.79\textwidth]{figuras/mineria_itbi_semestre.pdf}
   \par\vspace{0.2em}
@@ -296,12 +296,12 @@
 \end{frame}
 
 % Figuras y números de las dos diapositivas que siguen: codes/11_modelos.py
-\begin{frame}{Resultado: el mejor modelo usa solo crimen pasado}
+\begin{frame}{Mejor modelo?}
   \centering
   \includegraphics[width=0.83\textwidth]{figuras/mejor_conjunto_semestre.pdf}
   \par\vspace{0.4em}
   \raggedright\small
-  En las cuatro pruebas elige lo mismo: \textbf{los delitos del último semestre y del anteúltimo.}
+  En las cuatro pruebas se termina eligiendo como predictor al crimen del semestre anterior (y al anterior).
   \par\vspace{0.4em}
   \nota{\scriptsize Error: raíz del error cuadrático medio, en delitos por celda y semestre. Antes filtramos las 16 variables del ITBI más relacionadas con el crimen en el entrenamiento. Sin modelo: promedio de los últimos dos semestres.\par}
 \end{frame}
