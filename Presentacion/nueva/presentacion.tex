@@ -222,16 +222,19 @@
 \end{frame}
 
 % Estrategia para elegir el modelo --------------------
-\begin{frame}{¿Cómo elegimos el mejor modelo?}
-  \footnotesize
-  \begin{columns}[t]
+% Antes eran tres filminas (pasos, candidatas y validación); ahora es una.
+% La lista completa de variables está en codes/comun.py (DICCIONARIO_ITBI) y en data/processed/final/DICCIONARIO.md
+\begin{frame}{Elección del modelo}
+  \scriptsize
+  \vspace*{-0.8em}
+  \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{block}{Preparar}
         \begin{enumerate}
-          \item \textbf{Predecir sin modelo, para comparar:} el promedio de los últimos dos semestres de la celda. Si un modelo no le gana, no sirve.
-          \item \textbf{Armar las candidatas:} 2 variables de crimen pasado y 54 del ITBI.
+          \item \textbf{Sin modelo, para comparar:} el promedio de los últimos dos semestres de la celda.
+          \item \textbf{56 candidatas:} crimen del último y anteúltimo semestre, y 54 del ITBI del semestre anterior (crédito, precio, tipo de transacción, inmueble y vivienda, operación, cruces). Pasaron sólo $m^2$ caros y terrenos. Nos quedamos en total con 16 variables.
           \item \textbf{Preparar los datos:} efecto fijo de celda, dummy de 2020 y estandarizar.
-          \item \textbf{Validar en el tiempo:} entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. Dos medidas: el error y los delitos en el 5\% de celdas con más riesgo.
+          \item \textbf{Validar en el tiempo} (abajo).
         \end{enumerate}
       \end{block}
     \end{column}
@@ -239,8 +242,7 @@
       \begin{block}{Comparar}
         \begin{enumerate}
           \setcounter{enumi}{4}
-          \item \textbf{Data mining:} ¿alguna variable del ITBI se relaciona sola con el crimen?
-          \item \textbf{Seis modelos:} mejor conjunto (OLS), Lasso, Ridge, Random Forest, gradient boosting y el logit de elección de celda.
+          \item \textbf{Seis modelos:} mejor conjunto (OLS), Lasso, Ridge, Random Forest, gradient boosting y logit de elección de celda.
           \item \textbf{Cada uno con y sin ITBI,} y con el ITBI mezclado al azar (placebo).
           \item \textbf{¿Dónde?} El error celda por celda y por tipo de celda.
           \item \textbf{Examen final (falta):} probar en 2022, una sola vez.
@@ -248,73 +250,41 @@
       \end{block}
     \end{column}
   \end{columns}
-  \vspace{0.6em}
+  \vspace{0.1em}
   \centering
-  \resaltar{Gana el modelo con menor error en años que no vio.}
-\end{frame}
-
-% La lista completa de variables está en codes/comun.py (DICCIONARIO_ITBI) y en data/processed/final/DICCIONARIO.md
-\begin{frame}{Paso 2: 56 variables candidatas}
-  \centering
-  \small
-  \begin{tabular}{@{}lrl@{}}
-    \toprule
-    Grupo               & Variables & Por ejemplo \\
-    \midrule
-    Crimen pasado       & 2  & último semestre y anteúltimo \\
-    \midrule
-    Crédito             & 5  & ventas con crédito, préstamo / precio \\
-    Precio              & 7  & precio por m$^2$, viviendas caras y baratas, volumen \\
-    Tipo de transacción & 9  & remates, ejecuciones, permutas, herencias y divorcios \\
-    Tipo de inmueble    & 9  & departamentos, casas, locales, terrenos, obra nueva \\
-    Tipo de vivienda    & 6  & nuevas, viejas, chicas, grandes, de calidad alta o baja \\
-    Operación           & 3  & al contado, reventas en menos de 2 años \\
-    Cruces              & 15 & transacción $\times$ inmueble: remates de viviendas, etc. \\
-    \bottomrule
-  \end{tabular}
-  \par\vspace{1em}
-  \raggedright
-  \nota{\scriptsize Las del ITBI miden el semestre anterior (el precio por m$^2$, los últimos 12 meses). No usamos variables del entorno (parques, estaciones, favelas): con efectos fijos casi no varían.\par}
-\end{frame}
-
-\begin{frame}{Validación: entrenar con el pasado, probar en el futuro}
-  \centering
-  \begin{tikzpicture}[x=1.2cm, y=0.68cm, font=\scriptsize]
+  \begin{tikzpicture}[x=1.12cm, y=0.33cm, font=\tiny]
     % Columnas: los años que se pueden usar (* = solo el segundo semestre)
     \foreach \a [count=\i] in {2011*, 2012, 2014*, 2015, 2016, 2018*, 2019, 2020, 2021, 2022}
-      \node[font=\small\bfseries] at (\i, 1) {\a};
+      \node[font=\scriptsize\bfseries] at (\i, 1) {\a};
     % Filas: nombre / hasta qué columna entrena / en qué columna prueba
     \foreach \n/\t/\v [count=\f from 0] in {Prueba 1/4/5, Prueba 2/6/7, Prueba 3/7/8, Prueba 4/8/9, Examen final/9/10} {
-      \node[anchor=east, font=\small] at (0.45, -\f) {\n};
+      \node[anchor=east, font=\scriptsize] at (0.45, -\f) {\n};
       \foreach \i in {1,...,10} {
         \ifnum\i>\t
           \ifnum\i=\v
-            \fill[acento] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
-            \node[white, font=\scriptsize\bfseries] at (\i, -\f) {probar};
+            \fill[acento] (\i-0.47, -\f-0.44) rectangle (\i+0.47, -\f+0.44);
+            \node[white, font=\tiny\bfseries] at (\i, -\f) {probar};
           \else
-            \fill[gris!15] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
+            \fill[gris!15] (\i-0.47, -\f-0.44) rectangle (\i+0.47, -\f+0.44);
             \ifnum\i=10 \node[gris] at (\i, -\f) {guardar}; \fi
           \fi
         \else
-          \fill[azul!80] (\i-0.47, -\f-0.42) rectangle (\i+0.47, -\f+0.42);
+          \fill[azul!80] (\i-0.47, -\f-0.44) rectangle (\i+0.47, -\f+0.44);
           \node[white] at (\i, -\f) {entrenar};
         \fi
       }
     }
   \end{tikzpicture}
-  \par\vspace{0.9em}
-  \raggedright\small
-  \begin{itemize}
-    \item Elegimos el modelo con menor error promedio en las cuatro pruebas.
-    \item No partimos al azar: el modelo vería el futuro de cada celda y parecería mejor de lo que es.
-  \end{itemize}
-  \vspace{0.2em}
-  \nota{\scriptsize Sin 2013 ni 2017: crimen incompleto. * Solo el segundo semestre, porque hace falta el semestre anterior.\par}
+  \par
+  \raggedright
+  \begin{minipage}{0.93\textwidth}
+    \nota{\tiny Sin 2013 ni 2017: crimen incompleto. * Solo el segundo semestre (hace falta el anterior). No partimos al azar: el modelo vería el futuro de cada celda. Sin variables del entorno (parques, estaciones): con efecto fijo casi no varían.\par}
+  \end{minipage}
 \end{frame}
 
 % Resultados -------------------------------------------
 % Figura y números: codes/12_mineria_itbi.py
-\begin{frame}{Data mining: 2 de 54 variables del ITBI se relacionan con el crimen}
+\begin{frame}{Una por una: 2 de 54 variables del ITBI se relacionan con el crimen}
   \centering
   \includegraphics[width=0.79\textwidth]{figuras/mineria_itbi_semestre.pdf}
   \par\vspace{0.2em}

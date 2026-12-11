@@ -275,8 +275,8 @@ pero con un panel y un color por tipo. El último panel compara las pendientes (
    inmueble (vivienda, comercio, terreno, otro). Puntos: hasta 1.500 observaciones con transacciones por color,
    con un poco de ruido horizontal (solo en el dibujo) para que no se apilen.
    "Otro" en remates: cocheras, industrias, depósitos, etc.
-5. Imprime el cuadro de la diapositiva "Paso 2: 18 variables candidatas", con las categorías que usan
-   los modelos (remates y ejecuciones juntos; obra nueva en "otro").
+5. Imprime un cuadro con las categorías cruzadas que usan los modelos (remates y ejecuciones juntos; obra nueva
+   en "otro").
 
 **Resultado (semestres, 2011–2021):** ningún tipo de transacción predice los delitos de forma robusta. El remate da
 −0,55 (error estándar 0,29), pero −0,04 sin los delitos extremos.

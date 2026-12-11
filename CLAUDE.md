@@ -139,11 +139,11 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
 - **Hallazgos en los datos:** ventas "en lote madre" desde 2019 (obra nueva con SQL del terreno; marcadas, sin
   precio); coordenadas por defecto en el crimen 2011–2014 (delitos de comisarías del interior; se
   excluyen en `05`); posible cambio de geocodificación del crimen en 2015 (pendiente 8).
-- **Presentación** (`Presentacion/nueva/`, 22 páginas): framework (claims de Ellen y Curci-Masera corregidos tras el mail
+- **Presentación** (`Presentacion/nueva/`, 20 páginas): framework (claims de Ellen y Curci-Masera corregidos tras el mail
   de Ignacio, 2026-12-11), modelo económico (logit de elección de celda sugerido por Ignacio), cómo armamos las bases
   (diagrama de fuentes → grilla → panel, y decisiones del panel), motivación (mapa), descriptivas, scatter por
-  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, data mining, tres de
-  resultados, dos del error por celda de Azul (mapa y grupos, `15`; 2026-12-11), la tabla final, referencias.
+  tipo de transacción y por tipo de inmueble, cómo elegimos el modelo (pasos, candidatas y validación en una sola
+  filmina), las variables del ITBI una por una, tres de resultados, dos del error por celda de Azul (mapa y grupos, `15`; 2026-12-11), la tabla final, referencias.
   El mapa y las descriptivas usan todas las celdas.
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
@@ -194,11 +194,13 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   - **Logit de Ignacio (`17`):** es el mejor modelo (4,904 solo con crimen pasado), pero el ITBI no ayuda (4,905; placebo
     4,914). Juan lo pidió como "probit"; el de Ignacio es un logit (errores de valor extremo). Está en la tabla final y
     en el gráfico de con y sin (que ahora arma `grafico_con_y_sin` de `comun_modelos.py`). Punto 15 de `A_DISCUTIR.md`.
-  - **Filmina de pasos actualizada:** 4 de preparar (con la validación) y 5 de comparar (data mining, seis modelos, con
-    y sin ITBI y placebo, ¿dónde?, examen final).
+  - **Filmina de pasos actualizada:** 4 de preparar (con la validación) y 5 de comparar (una por una, seis modelos, con
+    y sin ITBI y placebo, ¿dónde?, examen final). Juan pidió unirla con las de candidatas y validación (queda una sola).
+  - **No decir "data mining" en las filminas** (Juan, 2026-12-11: al profesor no le va a gustar). Se dice "una por una"
+    (cada variable del ITBI por separado). El script `12_mineria_itbi.py` conserva su nombre.
 - **Próximo paso:** decidir con Ignacio cómo presentar el resultado negativo; la prueba final en 2022 (una sola vez;
   **preguntarle a Juan antes**) y una diapositiva de recomendación (para decidir dónde patrullar alcanza con el crimen
-  pasado). Posible slide: con y sin construcción, junto a la 14.
+  pasado). Posible slide: con y sin construcción, junto a la de con y sin datos inmobiliarios.
 - **Después, si hay tiempo:** evaluar la construcción solo en celdas con obras grandes; medir el cambio de
   geocodificación de 2015; tasa de rotación (ventas / stock del IPTU); celdas vecinas como robustez.
 
