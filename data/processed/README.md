@@ -23,6 +23,8 @@
 | `modelos/construccion_configuraciones_semestre.csv` | Resultados: configuraciones de árboles probadas | configuración | — | `14_construccion.py` |
 | `modelos/predicciones_rf_semestre.parquet` (y `_trimestre`) | Predicciones del Random Forest sin ITBI, con ITBI y placebo, en las pruebas 2016/2019/2020/2021 | celda × período de prueba | 312.416 (624.832 en trimestres) | `15_errores_espaciales.py` |
 | `modelos/errores_por_celda_semestre.csv` (y `_trimestre`) | Error de cada celda sin ITBI, con ITBI y placebo, y su cambio; delitos y ventas por año en 2011–2015 | celda | 39.052 | `15_errores_espaciales.py` |
+| `modelos/logit_semestre.csv` | Resultados: error del logit de elección de celda solo con crimen pasado, con ITBI y placebo | modelo | 3 | `17_logit.py` |
+| `modelos/robo_y_hurto_lineales_semestre.csv` (y `_arboles_`) | Resultados: error de los modelos prediciendo robos y hurtos por separado (y el total, en los lineales), con y sin ITBI | modelo | 15 (6) | `16_robo_y_hurto.py` |
 | `grilla_200m.gpkg` | Grilla de celdas de 200 × 200 m (mapa) | celda | 39.052 | `00_grilla.py` |
 | `crimen_sp_geo.parquet` | Delitos dentro de São Paulo con coordenadas y celda | delito | 2.378.798 | `01_crimen_spsafe.py` |
 | `crimen_sin_coordenadas.parquet` | Delitos de comisarías de la capital sin coordenadas (no se usa) | delito | 976.448 | `01_crimen_spsafe.py` |

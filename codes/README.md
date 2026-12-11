@@ -4,7 +4,7 @@ Los scripts están numerados en el orden en que se corren. Todos se corren desde
 por ejemplo: `python codes/00_grilla.py`.
 
 > Este archivo se actualiza cada vez que se agrega o se cambia un script.
-> Última actualización: 2026-12-10 (`15_errores_espaciales.py`: dónde de la ciudad mejora o empeora la predicción con el ITBI, pedido de Ignacio); 2026-12-09 (`14_construccion.py`: ¿la construcción nueva del IPTU ayuda a predecir?; `preparar` de `comun_modelos.py` acepta otras variables); 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
+> Última actualización: 2026-12-11 (`17_logit.py`: el logit de elección de celda de Ignacio; el gráfico de con y sin ITBI pasó a `comun_modelos.py`; `16_robo_y_hurto.py`: robos y hurtos por separado); 2026-12-10 (`15_errores_espaciales.py`: dónde de la ciudad mejora o empeora la predicción con el ITBI, pedido de Ignacio); 2026-12-09 (`14_construccion.py`: ¿la construcción nueva del IPTU ayuda a predecir?; `preparar` de `comun_modelos.py` acepta otras variables); 2026-12-08 (`13_arboles.py` y `comun_modelos.py`; `12_mineria_itbi.py` y diccionario ampliado del ITBI; todo en semestres y con dummy de 2020; `11_modelos.py`; variables de los modelos en `05_panel.py`; clasificación del ITBI en `comun.py`; `09_scatter_efectos_fijos.py`; `10_scatter_por_tipo.py`, con cruces de transacción e inmueble y el cuadro de candidatas; `08_mapas_calor.py` también imprime las estadísticas descriptivas).
 
 ## Resumen
 
@@ -24,10 +24,12 @@ por ejemplo: `python codes/00_grilla.py`.
 | `10_scatter_por_tipo.py` | El mismo scatter, con un color por tipo de transacción (compraventa, remate, ejecución…) y por tipo de inmueble (vivienda, cochera, terreno…); viviendas por transacción y remates por inmueble | `04`, `05` | En `Presentacion/nueva/figuras/`: `scatter_tipo_transaccion`, `scatter_tipo_inmueble`, `scatter_vivienda_por_transaccion` y `scatter_remate_por_inmueble` (`.pdf` y `.png`) | ~30 s |
 | `11_modelos.py` | Elige el mejor modelo lineal: mejor conjunto, Lasso y Ridge con 56 candidatas, comparados con una predicción sin modelo | `05` (o nada: el panel está en git) | En `modelos/`: `comparacion`, `mejor_conjunto`, `lasso_ridge` y `coeficientes` (`_semestre.csv`). Figuras `mejor_conjunto_semestre` y `lasso_ridge_semestre` | ~40 s |
 | `12_mineria_itbi.py` | Data mining: prueba de a una las 54 variables del ITBI para ver si alguna se relaciona con los delitos del semestre siguiente | `05` (o nada: el panel está en git) | `modelos/mineria_itbi_semestre.csv` y la figura `mineria_itbi_semestre` | ~20 s |
-| `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo). `preparar(anio, candidatas)` puede preparar otras variables (lo usa `14`) | — | — | — |
+| `comun_modelos.py` | Lo que comparten los modelos: filas, variables, años de prueba, preparación y medidas (no se corre solo). `preparar(anio, candidatas)` puede preparar otras variables (lo usa `14`). `grafico_con_y_sin()` dibuja el gráfico de todos los modelos con y sin ITBI (lo usan `13` y `17`) | — | — | — |
 | `13_arboles.py` | Random Forest y gradient boosting, con y sin datos inmobiliarios | `11` | `modelos/arboles_semestre.csv`, `modelos/arboles_configuraciones_semestre.csv` y la figura `con_y_sin_itbi_semestre` | ~50 min |
 | `14_construccion.py` | ¿La construcción nueva (del IPTU) ayuda a predecir el crimen? Lasso, Random Forest y gradient boosting con y sin construcción, y placebo | `03`, `04` (puntos de lotes en `data/interim/`), `05` | `construccion_celda_anio.parquet`; en `modelos/`: `construccion_semestre.csv` y `construccion_configuraciones_semestre.csv`; figura `con_y_sin_construccion_semestre` | ~5 min (~15 la 1ª vez) |
 | `15_errores_espaciales.py` | Error del Random Forest celda por celda, con y sin ITBI y con placebo: mapas, distribución del cambio y grupos de celdas | `05` | `modelos/predicciones_rf_semestre.parquet`, `modelos/errores_por_celda_semestre.csv`; figuras `mapa_errores_rf`, `distribucion_errores_rf`, `errores_por_grupo_rf` | ~15 min la 1ª vez (después ~1 min) |
+| `16_robo_y_hurto.py` | Los mismos modelos, prediciendo robos y hurtos por separado (con el crimen pasado del mismo tipo) | `01`, `05` | `modelos/robo_y_hurto_lineales_semestre.csv` y `modelos/robo_y_hurto_arboles_semestre.csv` | ~1 min (lineales) + ~40 min (Random Forest) |
+| `17_logit.py` | El modelo económico de Ignacio: logit de elección de celda (= Poisson con efecto fijo de celda y de semestre), solo con crimen pasado, con ITBI y placebo. Redibuja el gráfico de con y sin ITBI sumando el logit | `05` (y `11` y `13` para el gráfico) | `modelos/logit_semestre.csv`; figura `con_y_sin_itbi_semestre` | ~2 min |
 
 ---
 
@@ -367,3 +369,37 @@ mejora y dónde empeora la predicción al sumar el ITBI?
 5. **Dos versiones:** semestral (por defecto) y trimestral: `NIVEL_TP=trimestre python codes/15_errores_espaciales.py`
    (en Git Bash o en la Mac). Los archivos terminan en `_semestre` o `_trimestre`. Los grupos se arman con delitos y
    ventas **por año**, así son las mismas celdas en las dos versiones.
+
+## `16_robo_y_hurto.py`
+Pregunta de Ignacio y de Juan (2026-12-11): ¿cambia el resultado si se predicen los **robos** (con violencia o amenaza) y
+los **hurtos** (sin violencia) por separado? Juntos son el 98,6% de los delitos.
+1. **Cuenta robos y hurtos** por celda y semestre con las mismas reglas que `05` (sin coordenadas por defecto, solo
+   delitos, 2013 y 2017 vacíos). No cambia el panel: las columnas se arman dentro del script. No usa 2022.
+2. **Modelos lineales** (`python codes/16_robo_y_hurto.py lineales`): sin modelo, OLS solo con crimen pasado, OLS con las
+   56, Ridge con las 56 y Ridge solo con crimen pasado. Todo como en `11` (`comun_modelos.py`); el crimen pasado es el
+   del mismo tipo. También corre el total, que reproduce exactamente los números de `11`.
+3. **Random Forest** (`python codes/16_robo_y_hurto.py arboles`): como en `13` (hojas de 20, 3 corridas), con y sin ITBI.
+
+**Resultado:** igual que con el total, el ITBI no baja el error. Lineales (Ridge): robos, sin modelo 1,990 · solo crimen
+pasado 1,958 · con ITBI 1,960; hurtos, 4,039 · 3,968 · 3,976. Random Forest: robos 1,956 · 1,951 (0,3%, menos que lo que
+cambia entre corridas, y casi todo en 2020); hurtos 3,920 · 3,948. Ojo: por separado son menos estables que el total (la SSP
+pasa delitos de una etiqueta a otra; 2018 tiene pocos robos).
+
+## `17_logit.py`
+El modelo económico que propuso Ignacio (mail del 2026-12-10): quien delinque elige la celda con mayor beneficio neto
+esperado, V_j = a_j + rho · crimen pasado + beta · ITBI. Con errores de valor extremo tipo I, la probabilidad de cada celda
+es un logit, p_j = exp(V_j) / suma exp(V_k), y los delitos esperados son M · p_j (M = total de la ciudad).
+1. **Estimación:** el logit da los mismos coeficientes que un Poisson con efecto fijo de celda y de semestre (Guimarães,
+   Figueiredo y Woodward, 2003). Se estima "condicional" (cómo se reparten los delitos de cada celda entre sus semestres),
+   con el método de Newton; los a_j se calculan al final. Las celdas sin delitos en el entrenamiento quedan con p = 0.
+2. **Variables:** el crimen pasado en log(1 + delitos) (en niveles, dentro de la exponencial, explota) y las 54 del ITBI
+   preparadas como en `comun_modelos.py`, **recortadas a ±5 desvíos**: hay celdas con saltos de hasta 2.800 desvíos que,
+   dentro de la exponencial, multiplican la predicción por mil. El umbral se fijó antes de mirar el error de prueba.
+3. **Predicción:** M = promedio de los últimos dos semestres de la ciudad, el mismo total que la predicción sin modelo.
+   Así el logit solo gana o pierde por cómo reparte los delitos entre celdas.
+4. **Tres versiones** (solo crimen pasado, con ITBI, placebo), mismas pruebas y medidas que `11` y `13`. Al final
+   redibuja `con_y_sin_itbi_semestre` con una fila más.
+
+**Resultado:** solo crimen pasado 4,904 (el mejor de todos los modelos; sin modelo 5,005), con ITBI 4,905, placebo 4,914.
+Recortando a ±3 o ±10 desvíos: con ITBI 4,907 y 4,916. El ITBI tampoco ayuda acá.
+

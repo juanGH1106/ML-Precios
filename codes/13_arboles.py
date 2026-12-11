@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt
 from joblib import Parallel, delayed
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from comun import DATA_PROCESSED, FIGURAS, NIVEL
-from comun_modelos import ANIOS_PRUEBA, OBJETIVO, CRIMEN, CANDIDATAS, panel, preparar, medir, tabla_comparacion
+from comun_modelos import ANIOS_PRUEBA, OBJETIVO, CRIMEN, CANDIDATAS, panel, preparar, medir, tabla_comparacion, grafico_con_y_sin
 
 # --- Paso 1: parámetros ------------------------------------------------------
 SEMILLAS = [1234, 1235, 1236]               # tres corridas; siempre las mismas, para que dé igual en cualquier compu
@@ -134,31 +134,5 @@ comparacion.round(4).to_csv(salida / f"arboles_{NIVEL}.csv")
 print(f"\nGuardado en {salida}")
 
 # --- Paso 5: gráfico: todos los modelos, con y sin datos inmobiliarios ------------------------
-error = pd.concat([pd.read_csv(salida / f"{archivo}_{NIVEL}.csv", index_col=0)["promedio"] for archivo in ("comparacion", "arboles")])
-FILAS = [("OLS", "Solo crimen pasado", "OLS con todas las candidatas", None),
-         ("Lasso", "Lasso (solo crimen pasado)", "Lasso", None), ("Ridge", "Ridge (solo crimen pasado)", "Ridge", None)]
-FILAS += [(m, f"{m} ({SIN})", f"{m} ({CON})", f"{m} ({PLACEBO})") for m in ("Random Forest", "Gradient boosting")]
-TIPOS = [("Solo crimen pasado", "#8a8a8a", "#8a8a8a"), ("Con datos inmobiliarios", "#257de0", "#257de0"),
-         ("Con datos inmobiliarios mezclados (placebo)", "white", "#257de0")]
-plt.rcParams.update({"font.size": 8, "text.color": "#191919", "axes.labelcolor": "#191919",
-                     "xtick.color": "#666666", "ytick.color": "#191919"})
-sin_modelo = error.iloc[0]
-fig, eje = plt.subplots(figsize=(5.6, 2.6), layout="constrained")
-eje.axvline(sin_modelo, color="#8a8a8a", linewidth=1, linestyle=(0, (4, 3)), zorder=0)
-eje.text(sin_modelo - 0.0015, -0.42, f"Sin modelo: {sin_modelo:.2f}".replace(".", ","), ha="right", va="center", color="#666666")
-for i, (_, *versiones) in enumerate(FILAS):
-    eje.plot(error[versiones[:2]], [i, i], color="#d0d0d0", linewidth=2, zorder=1)           # une "con" y "sin"
-    for (nombre, relleno, borde), v in zip(TIPOS, versiones):
-        if v:                               # el placebo va un poco más abajo, para que no tape a los otros puntos
-            eje.scatter(error[v], i + (0.22 if relleno == "white" else 0), s=42, color=relleno, edgecolors=borde,
-                        linewidths=1.2, zorder=3, label=nombre if i == len(FILAS) - 1 else None)
-eje.set_yticks(range(len(FILAS)), [f[0] for f in FILAS])
-eje.set_ylim(len(FILAS) - 0.5, -0.7)
-eje.xaxis.set_major_formatter(lambda v, _: f"{v:.2f}".replace(".", ","))
-eje.set_xlabel("Error promedio en las cuatro pruebas (más a la izquierda, mejor)")
-fig.legend(loc="outside upper center", ncols=3, fontsize=7, frameon=False, handletextpad=0.1, columnspacing=1)
-eje.spines[["top", "right", "left"]].set_visible(False)
-eje.spines["bottom"].set_color("#b0b0b0")
-eje.tick_params(length=0)
-for extension in ["pdf", "png"]:
-    fig.savefig(FIGURAS / f"con_y_sin_itbi_{NIVEL}.{extension}", dpi=400)
+# El gráfico está en comun_modelos.py porque también lo redibuja 17_logit.py (suma el logit de Ignacio)
+grafico_con_y_sin()

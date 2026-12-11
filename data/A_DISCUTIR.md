@@ -121,6 +121,27 @@
 - **Para decidir dónde patrullar** (5% de celdas con más riesgo): sin modelo se capta 41,8% de los delitos; con cualquier
   modelo, 41,5% a 41,6%.
 
+### 15. El logit de Ignacio (elección de celda) → **el mejor modelo, pero el ITBI tampoco ayuda** (2026-12-11)
+- **Qué:** `17_logit.py`. p_j = exp(a_j + rho · log(1 + crimen pasado) + beta · ITBI) / suma; delitos = M · p_j, con M = el total
+  de la predicción sin modelo. Se estima como Poisson con efecto fijo de celda y de semestre.
+- **Error promedio:** solo crimen pasado **4,904** (mejor que el Random Forest, 4,929) · con ITBI 4,905 · placebo 4,914.
+- **Ojo:** el ITBI va recortado a ±5 desvíos; sin recorte explota (placebo 2021: 9,8). Con ±3 o ±10: 4,907 y 4,916.
+- Gana en 2020 y 2021 y pierde en 2016 y 2019 contra no usar modelo. Ya está en la tabla final y en el gráfico de con y sin.
+
+### 14. Robos y hurtos por separado → **lo mismo** (2026-12-11)
+- **Pregunta:** Ignacio ("¿reduce el error si se centran en delitos a la propiedad?") y Juan. Script `16_robo_y_hurto.py`.
+- **Resultado (lineales, error promedio):**
+
+| | Sin modelo | Solo crimen pasado (Ridge) | Con ITBI (Ridge) | 5% de celdas |
+|---|---|---|---|---|
+| Robos | 1,990 | 1,958 | 1,960 | 33,9% → 33,8% |
+| Hurtos | 4,039 | 3,968 | 3,976 | 53,3% → 53,1% |
+| Todos | 5,005 | 4,944 | 4,953 | 41,8% → 41,5% |
+
+- Random Forest: robos 1,956 sin ITBI y 1,951 con (0,3%, menos que lo que cambia entre corridas; casi todo 2020); hurtos 3,920 y 3,948.
+- El ITBI no ayuda en ninguno. Los hurtos están más concentrados que los robos (el 5% de celdas tiene el 53% contra el 34%).
+- **Ojo:** por separado son menos estables (2014: suben robos y bajan hurtos; 2018: pocos robos). Por eso seguimos con el total.
+
 ### 13. ¿El promedio esconde zonas donde el ITBI sí ayuda? → **no se ve** (pedido de Ignacio, 2026-12-10)
 - **Qué se hizo:** `15_errores_espaciales.py`. Random Forest con y sin ITBI y placebo; error de cada celda en sus 8 semestres de prueba; mapas, distribución y grupos.
 - **Resultados:**

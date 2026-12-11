@@ -68,19 +68,74 @@
   \begin{itemize}
     \item Twinam (2017): While popular in practice, these ideas surrounding the relationship between land use and crime have received insufficient empirical scrutiny $\rightarrow$ Se refiere a evidencia causal, pero tenemos margen a explotar.
     \begin{itemize}
-        \item Ellen et al. (2013): La tasa de vacancia genera un aumento generalizado del crimen en el barrio.
+        \item Ellen et al. (2013): las ejecuciones hipotecarias aumentan el crimen en la misma cuadra. El efecto es hiperlocal.
     \end{itemize}
-    \item Curci y Masera (2025): el crimen violento expulsa población del centro de las ciudades hacia los suburbios. 
-    \begin{itemize}
-        \item Ellos tienen que sacarse de encima el canal que nosotros buscamos: la salida de población empobrece el centro y eso aumenta el crimen (Jargowsky y Park, 2009).
-    \end{itemize} 
+    \item Curci y Masera (2025): el crimen violento causa la salida de población del centro hacia los suburbios (instrumentan el crimen con la exposición al plomo).
+  \end{itemize}
+\end{frame}
+
+% Modelo sugerido por Ignacio Sarmiento (mail del 2026-12-10)
+\begin{frame}{Modelo:}
+  \small
+  Quien delinque elige la celda $j$ con mayor beneficio neto esperado: oportunidades menos costos (por ejemplo, la policía).
+  \[
+    U_{ij,t+1} = V_{j,t+1} + \varepsilon_{ij,t+1}, \qquad V_{j,t+1} = \alpha_j + \rho\, Y_{jt} + X_{jt}'\beta
+  \]
+  \[
+    p_{j,t+1} = \frac{\exp(V_{j,t+1})}{\sum_k \exp(V_{k,t+1})}, \qquad \text{E}[\text{delitos}_{j,t+1}] = M_{t+1}\, p_{j,t+1}
+  \]
+  \begin{itemize}
+    \item $\alpha_j$: lo permanente de la celda (nuestro efecto fijo). $Y_{jt}$: crimen pasado. $X_{jt}$: mercado inmobiliario (ITBI). $M_{t+1}$: delitos de toda la ciudad.
+    \item Si $\beta \neq 0$ ¿el ITBI revela cambios en el retorno de delinquir en la celda que el crimen pasado no muestra?
+
+  \end{itemize}
+  \vspace{0.2em}
+  \nota{\scriptsize Modelo sugerido por Álvaro Riascos. $\varepsilon$: valor extremo tipo I, independiente entre personas y celdas.\par}
+\end{frame}
+
+% Cómo armamos las bases. Scripts: 00_grilla, 01_crimen_spsafe, 02_descargar_geosampa, 03_iptu, 04_itbi, 05_panel.
+% Totales 2011--2022 contados en el panel (crimen sin 2013 ni 2017) y en itbi_ventas.parquet.
+\begin{frame}{Base de datos}
+  \centering
+  \begin{tikzpicture}[
+      fuente/.style={draw=azul, fill=azul!6, rounded corners=3pt, text width=6.3cm, align=left, font=\scriptsize, inner sep=4pt},
+      paso/.style={draw=azul, fill=azul!15, rounded corners=3pt, align=left, font=\scriptsize, inner sep=4pt},
+      flecha/.style={-{Stealth[length=2.2mm]}, thick, azul}]
+    \node[fuente] (crimen) {\textbf{Crimen: SPSafe} (Secretaría de Seguridad de SP)\\
+      Denuncias con tipo, fecha y coordenadas. Una fila por persona u objeto $\rightarrow$ una por delito.\\
+      \resaltar{2,13 millones de delitos}};
+    \node[fuente, below=0.3cm of crimen] (itbi) {\textbf{Ventas: ITBI} (Prefeitura)\\
+      Impuesto a la transmisión de inmuebles: una fila por transacción, con tipo, precio y crédito. Sin coordenadas: solo el número fiscal.\\
+      \resaltar{1,35 millones de transacciones}};
+    \node[fuente, below=0.6cm of itbi] (iptu) {\textbf{Catastro: IPTU y GeoSampa} (Prefeitura)\\
+      Un registro por inmueble y año (3,0 a 3,6 millones) y mapas de lotes y manzanas.};
+    \draw[flecha] (iptu.north) -- node[right, font=\scriptsize] {ubica cada venta: edificio 66\%, lote 23\%, manzana 10\%} (itbi.south);
+    \node[paso, text width=3.2cm, right=0.9cm of itbi.north east, anchor=west] (grilla) {\textbf{Grilla de 200\,$\times$\,200\,m}\\
+      39.052 celdas dentro del municipio. Cada delito y cada venta va a la celda que lo contiene.};
+    \node[paso, text width=3.0cm, right=0.7cm of grilla] (panel) {\textbf{Panel: celda $\times$ semestre}\\
+      2011--2022: 937.248 filas. Las celdas sin nada quedan en cero.};
+    \draw[flecha] (crimen.east) -- (grilla.west);
+    \draw[flecha] (itbi.east) -- (grilla.west);
+    \draw[flecha] (grilla.east) -- (panel.west);
+  \end{tikzpicture}
+  \par\vspace{0.3em}
+  \raggedright
+  \nota{\scriptsize Totales de 2011--2022. Crimen: sin registros administrativos ni ``morte suspeita''. Desde 2019 sube la ubicación por manzana: obra nueva registrada con el número del terreno.\par}
+\end{frame}
+
+\begin{frame}{Base de datos (cont.)}
+  \small
+  \begin{itemize}
+    \item \textbf{Todos los delitos:} La SSP cambia las etiquetas de los tipos entre años, pero el total es estable. El 98,6\% son robos y hurtos.
+    \item 2013 y 2017 vienen casi sin robos, no los usamos.
+    \item Para predecir usamos crimenes y ventas pasadas. El crimen y el ITBI de los semestres anteriores, nunca los del mismo semestre.
   \end{itemize}
 \end{frame}
 
 % Mapa: lo genera codes/08_mapas_calor.py (de ahí salen también los números de esta diapositiva,
 % salvo los de la subprefeitura Sé: celdas del panel y población 2010 de Access to Opportunity,
 % asignadas por su centro a los 96 distritos de GeoSampa; Sé = 8 distritos. Cuenta hecha aparte, sin script).
-\begin{frame}{Motivación}
+\begin{frame}{Descriptivos}
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \centering
@@ -89,19 +144,24 @@
     \begin{column}{0.38\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Crimen y ventas cubren la misma mancha urbana, pero con picos distintos: el crimen en el centro, las ventas hacia el sudoeste.
+        \item Crimen y ventas cubren la misma mancha urbana, pero con picos distintos.
+        \begin{itemize}
+          \footnotesize
+          \item El crimen está muy concentrado en el centro
+          \item Las ventas están más dispersas.
+        \end{itemize}
         \item El 10\% de las celdas tiene el 56\% de los delitos y el 74\% de las ventas.
         \item La subprefeitura Sé (centro) tiene el 3,8\% de la población, el 14,4\% de los delitos y el 10\% de las ventas.
         \item Correlación de rangos por celda: 0,78 con todas; 0,26 entre las que tienen delitos y ventas.
       \end{itemize}
       \vspace{0.3em}
-      \nota{\scriptsize SPSafe (sin registros administrativos ni ``morte suspeita'') e ITBI. Promedio anual por celda de 200 m, 2011--2022 (crimen sin 2013 ni 2017). Población residente de 2010. Escala logarítmica; gris = cero.\par}
+      \nota{\scriptsize SPSafe e ITBI. Promedio anual por celda de 200 m, 2011--2022 (crimen sin 2013 ni 2017). Escala logarítmica; gris = cero.\par}
     \end{column}
   \end{columns}
 \end{frame}
 
 % Números: los imprime codes/08_mapas_calor.py (Paso 6).
-\begin{frame}{Estadísticas descriptivas}
+\begin{frame}{Descriptivos (cont.)}
   \small
   \setlength{\tabcolsep}{5pt}
   \begin{columns}[t]
@@ -139,60 +199,56 @@
   \end{columns}
   \vspace{1.2em}
   \begin{itemize}
-    \item Correlación entre delitos y ventas en las 18.782 celdas que tienen ambos: \textbf{0,26} de rangos (Spearman) y \textbf{0,19} lineal (Pearson).
+    \item Correlación entre delitos y ventas en las 18.782 celdas que tienen crimenes y ventas es 0,26 (Spearman).
   \end{itemize}
   \vspace{0.6em}
-  \nota{\scriptsize Celdas de 200 m, 2011--2022 (crimen sin 2013 ni 2017: 10 años; ventas: 12 años). La tabla de la izquierda no cuenta las celdas que nunca tuvieron delitos (columnas de delitos) o ventas (columnas de ventas).\par}
 \end{frame}
 
-% Figuras y números de las dos diapositivas que siguen: codes/10_scatter_por_tipo.py
-\begin{frame}{Delitos y transacciones pasadas, por tipo de transacción}
+% Figuras y números de las dos diapositivas que siguen: codes/10_scatter_por_tipo
+\begin{frame}{Descriptivos (cont.)}
   \centering
   \includegraphics[width=0.96\textwidth]{figuras/scatter_tipo_transaccion.pdf}
   \par\vspace{0.2em}
   \raggedright\footnotesize
-  \textbf{Ningún tipo anticipa los delitos de forma robusta.} La de los remates desaparece sin los valores extremos.
-  \par\vspace{0.2em}
-  \nota{\scriptsize Desvíos del promedio de la celda (en transacciones, el promedio de ese tipo), con dummy de 2020. 18.655 celdas con delitos y ventas, 15 semestres (2011--2021). Puntos: una muestra; rectas: todos los datos. Errores agrupados por celda.\par}
+  \nota{\scriptsize Desvíos del promedio de la celda (en transacciones, el promedio de ese tipo), con dummy de 2020. 18.655 celdas con delitos y ventas, 15 semestres (2011--2021).\par}
 \end{frame}
 
-\begin{frame}{Delitos y ventas pasadas, por tipo de inmueble}
+\begin{frame}{Descriptivos (cont.)}
   \centering
   \includegraphics[width=0.96\textwidth]{figuras/scatter_tipo_inmueble.pdf}
   \par\vspace{0.2em}
   \raggedright\footnotesize
-  \textbf{Solo los terrenos:} 0,12 delitos menos por cada venta de más. Es una pista: en trimestres no es robusta.
-  \par\vspace{0.2em}
-  \nota{\scriptsize Solo compraventas. Obra nueva: departamentos nuevos registrados con el número fiscal del terreno. Misma muestra y desvíos que la diapositiva anterior.\par}
+  \textbf{Solo los terrenos:} 0,12 delitos menos por cada venta de más. 
 \end{frame}
 
 % Estrategia para elegir el modelo --------------------
 \begin{frame}{¿Cómo elegimos el mejor modelo?}
-  \small
+  \footnotesize
   \begin{columns}[t]
     \begin{column}{0.49\textwidth}
       \begin{block}{Preparar}
         \begin{enumerate}
           \item \textbf{Predecir sin modelo, para comparar:} el promedio de los últimos dos semestres de la celda. Si un modelo no le gana, no sirve.
           \item \textbf{Armar las candidatas:} 2 variables de crimen pasado y 54 del ITBI.
-          \item \textbf{Preparar los datos:} restar el promedio de cada celda (efecto fijo), sumar una dummy de 2020 y estandarizar.
+          \item \textbf{Preparar los datos:} efecto fijo de celda, dummy de 2020 y estandarizar.
+          \item \textbf{Validar en el tiempo:} entrenar con el pasado y probar en 2016, 2019, 2020 y 2021. Dos medidas: el error y los delitos en el 5\% de celdas con más riesgo.
         \end{enumerate}
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{block}{Comparar}
         \begin{enumerate}
-          \setcounter{enumi}{3}
-          \item \textbf{Mejor conjunto:} 262 mil modelos.
-          \item \textbf{Lasso y Ridge.}
-          \item \textbf{Random Forest y gradient boosting,} por si la relación no es lineal.
-          \item \textbf{Cada modelo, con y sin datos inmobiliarios:} ¿baja el error?
+          \setcounter{enumi}{4}
+          \item \textbf{Data mining:} ¿alguna variable del ITBI se relaciona sola con el crimen?
+          \item \textbf{Seis modelos:} mejor conjunto (OLS), Lasso, Ridge, Random Forest, gradient boosting y el logit de elección de celda.
+          \item \textbf{Cada uno con y sin ITBI,} y con el ITBI mezclado al azar (placebo).
+          \item \textbf{¿Dónde?} El error celda por celda y por tipo de celda.
           \item \textbf{Examen final (falta):} probar en 2022, una sola vez.
         \end{enumerate}
       \end{block}
     \end{column}
   \end{columns}
-  \vspace{0.8em}
+  \vspace{0.6em}
   \centering
   \resaltar{Gana el modelo con menor error en años que no vio.}
 \end{frame}
@@ -291,20 +347,53 @@
 \end{frame}
 
 % Figura y números: codes/13_arboles.py
-\begin{frame}{Resultado: con y sin datos inmobiliarios, también con árboles}
+% Figura: codes/13_arboles.py y codes/17_logit.py (la función grafico_con_y_sin de comun_modelos.py)
+\begin{frame}{Resultado: con y sin datos inmobiliarios, en todos los modelos}
   \centering
-  \includegraphics[width=0.84\textwidth]{figuras/con_y_sin_itbi_semestre.pdf}
-  \par\vspace{0.3em}
+  \includegraphics[width=0.68\textwidth]{figuras/con_y_sin_itbi_semestre.pdf}
+  \par\vspace{0.2em}
   \raggedright\small
-  \textbf{Ningún modelo mejora con los datos inmobiliarios.} En los árboles, da casi igual mezclarlos al azar.
-  \par\vspace{0.3em}
-  \nota{\scriptsize Los árboles promedian 3 corridas; entre una y otra, el error cambia hasta 0,05, lo mismo que entre modelos. Mezclados: los mismos datos, repartidos al azar entre celdas. Las mejoras frente a no usar modelo son menores al 2\%.\par}
+  \textbf{Ningún modelo mejora con los datos inmobiliarios.} En los árboles y en el logit, da casi igual mezclarlos al azar.
+  \par\vspace{0.2em}
+  \nota{\scriptsize Árboles: promedio de 3 corridas (entre corridas, el error cambia hasta 0,05). Mezclados: los mismos datos, repartidos al azar entre celdas. Logit: el modelo de la diapositiva 4, con el crimen pasado en logaritmo, el ITBI recortado a $\pm$5 desvíos y el mismo total de la ciudad que sin modelo.\par}
+\end{frame}
+
+% Figuras y números de las dos diapositivas que siguen: codes/15_errores_espaciales.py
+\begin{frame}{¿El promedio esconde zonas donde el ITBI ayuda? No se ven}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figuras/mapa_errores_rf_semestre.pdf}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{No se repite en el tiempo:} una celda que mejora en 2016 no mejora en 2019. Correlación entre años de prueba: entre 0,00 y 0,03.
+        \item \textbf{Se parece al mapa con los datos mezclados} (correlación 0,68): es el azar del modelo.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \nota{\scriptsize Random Forest. Error de cada celda en sus 8 semestres de prueba (2016, 2019, 2020 y 2021). Cambio: error con ITBI menos error sin ITBI. Mezclados: el placebo de la diapositiva anterior. En trimestres pasa lo mismo.\par}
+\end{frame}
+
+\begin{frame}{¿Y por tipo de celda? Empeora donde hay más delitos}
+  \centering
+  \includegraphics[width=0.82\textwidth]{figuras/errores_por_grupo_rf_semestre.pdf}
+  \par\vspace{0.1em}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Las 628 celdas con más de 40 delitos por año tienen el 62\% del error.} Ahí el ITBI empeora más que los datos mezclados.
+    \item \textbf{En las demás mejora apenas:} menos del 1\% de su error, y casi todo en 2020.
+  \end{itemize}
+  \vspace{0.1em}
+  \nota{\scriptsize Grupos según el promedio por año de 2011--2015, antes de la primera prueba. Barras: cuánto suma cada grupo al cambio del error cuadrático medio de la ciudad; abajo de cero, mejora.\par}
 \end{frame}
 
 % Números: codes/11_modelos.py y codes/13_arboles.py
 \begin{frame}{Resultado: ¿le ganamos a no usar un modelo?}
   \centering
-  \small
+  \footnotesize
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
                                   & \multicolumn{5}{c}{Error en cada prueba} & Delitos en el \\
@@ -318,17 +407,19 @@
     Ridge                         & 4,15 & 6,65 & 5,14 & 3,87 & 4,95 & 41,5\% \\
     Gradient boosting             & 4,04 & 6,75 & 5,15 & 3,82 & 4,94 & 41,5\% \\
     Random Forest                 & 4,20 & 6,88 & \textbf{4,97} & 3,78 & 4,96 & 41,6\% \\
-    Random Forest, solo crimen pasado & 4,09 & 6,76 & 5,12 & \textbf{3,75} & \textbf{4,93} & 41,6\% \\
+    Random Forest, solo crimen pasado & 4,09 & 6,76 & 5,12 & 3,75 & 4,93 & 41,6\% \\
+    Logit (elección de celda)     & 4,20 & 6,60 & 5,18 & 3,64 & 4,91 & 41,6\% \\
+    Logit, solo crimen pasado     & 4,20 & 6,62 & 5,17 & \textbf{3,63} & \textbf{4,90} & 41,6\% \\
     \bottomrule
   \end{tabular}
-  \par\vspace{0.6em}
-  \raggedright
+  \par\vspace{0.3em}
+  \raggedright\small
   \begin{itemize}
-    \item \textbf{Por poco, y casi todo por 2020.} El mejor modelo se equivoca 1,5\% menos.
+    \item \textbf{Por poco, y sobre todo por 2020:} el mejor (logit, solo crimen pasado) se equivoca 2\% menos.
     \item \textbf{Para elegir dónde patrullar, alcanza con mirar los delitos del último año.}
   \end{itemize}
   \vspace{0.2em}
-  \nota{\scriptsize En negrita, el mejor. Última columna: parte de los delitos que ocurre en el 5\% de celdas con más riesgo previsto; acertando perfecto sería 46\%. Salvo aclaración, los modelos usan las 56 candidatas.\par}
+  \nota{\scriptsize En negrita, el mejor. Última columna: delitos en el 5\% de celdas con más riesgo previsto (acertando perfecto, 46\%). Salvo aclaración, con las 56 candidatas. El logit usa el mismo total de la ciudad que sin modelo.\par}
 \end{frame}
 
 % Referencias ----------------------------------------
@@ -342,15 +433,17 @@
 
   \referencia{Ellen, I. G., Lacoe, J. y Sharygin, C. A. (2013). Do foreclosures cause crime? \textit{Journal of Urban Economics}, 74, 59--70.}
 
-  \referencia{Jacobs, J. (1961). \textit{The Death and Life of Great American Cities}. Random House.}
+  \referencia{Guimarães, P., Figueiredo, O. y Woodward, D. (2003). A tractable approach to the firm location decision problem. \textit{Review of Economics and Statistics}, 85(1), 201--204.}
 
-  \referencia{Jargowsky, P. A. y Park, Y. (2009). Cause or consequence? Suburbanization and crime in U.S. metropolitan areas. \textit{Crime \& Delinquency}, 55(1), 28--50.}
+  \referencia{Jacobs, J. (1961). \textit{The Death and Life of Great American Cities}. Random House.}
 
 \end{frame}
 
 \begin{frame}{Referencias (cont.)}
   \footnotesize
   \setlength{\parskip}{0.45em}
+
+  \referencia{McMillen, D., Sarmiento-Barbieri, I. y Singh, R. (2019). Do more eyes on the street reduce crime? Evidence from Chicago's safe passage program. \textit{Journal of Urban Economics}, 110, 1--25.}
 
   \referencia{Morenoff, J.D., Sampson, R.J., 1997. Violent crime and the spatial dynamics of neigh- borhood transition: Chicago, 1970–1990. \textit{Social Forces} 76 (1), 31–64.}
 

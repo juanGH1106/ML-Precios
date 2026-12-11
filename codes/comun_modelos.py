@@ -8,7 +8,7 @@
 # =============================================================================
 import numpy as np
 import pandas as pd
-from comun import PANEL, NIVEL, ANIO_DUMMY, ANIO_GUARDADO, ETIQUETAS_ITBI
+from comun import PANEL, NIVEL, ANIO_DUMMY, ANIO_GUARDADO, ETIQUETAS_ITBI, DATA_PROCESSED, FIGURAS
 
 ANIOS_PRUEBA = [2016, 2019, 2020, 2021]     # en cada uno se prueba; se entrena con todos los años anteriores
 SHARE_CELDAS = 0.05                         # para la segunda medida: el 5% de celdas con más delitos previstos
@@ -85,3 +85,48 @@ def tabla_comparacion(resultados):
     tabla["promedio"] = tabla.mean(axis=1)
     tabla["capturados_5pct"] = resultados.groupby("modelo")["capturados_5pct"].mean()
     return tabla
+
+
+# --- Gráfico: todos los modelos, con y sin datos inmobiliarios ------------------------------------
+def grafico_con_y_sin():
+    """Error promedio de cada modelo solo con crimen pasado, con el ITBI y con el ITBI mezclado (placebo).
+    Lee los resultados guardados por 11 (comparacion), 13 (arboles) y, si ya se corrió, 17 (logit).
+    Lo usan 13_arboles.py y 17_logit.py."""
+    import matplotlib
+    matplotlib.use("Agg")                   # dibuja sin abrir ventanas
+    import matplotlib.pyplot as plt
+    salida = DATA_PROCESSED / "modelos"
+    archivos = [a for a in ("comparacion", "arboles", "logit") if (salida / f"{a}_{NIVEL}.csv").exists()]
+    error = pd.concat([pd.read_csv(salida / f"{a}_{NIVEL}.csv", index_col=0)["promedio"] for a in archivos])
+    sin, con, mezcla = "solo crimen pasado", "con datos inmobiliarios", "datos inmobiliarios mezclados"
+    filas = [("OLS", "Solo crimen pasado", "OLS con todas las candidatas", None),
+             ("Lasso", "Lasso (solo crimen pasado)", "Lasso", None), ("Ridge", "Ridge (solo crimen pasado)", "Ridge", None)]
+    filas += [(m, f"{m} ({sin})", f"{m} ({con})", f"{m} ({mezcla})") for m in ("Random Forest", "Gradient boosting")]
+    if "logit" in archivos:
+        filas.append(("Logit (elección de celda)", "Logit (solo crimen pasado)", "Logit (con ITBI)", "Logit (placebo)"))
+    tipos = [("Solo crimen pasado", "#8a8a8a", "#8a8a8a"), ("Con datos inmobiliarios", "#257de0", "#257de0"),
+             ("Con datos inmobiliarios mezclados (placebo)", "white", "#257de0")]
+    plt.rcParams.update({"font.size": 8, "text.color": "#191919", "axes.labelcolor": "#191919",
+                         "xtick.color": "#666666", "ytick.color": "#191919"})
+    sin_modelo = error.iloc[0]
+    fig, eje = plt.subplots(figsize=(5.6, 1.3 + 0.26 * len(filas)), layout="constrained")
+    eje.axvline(sin_modelo, color="#8a8a8a", linewidth=1, linestyle=(0, (4, 3)), zorder=0)
+    eje.text(sin_modelo - 0.0015, -0.42, f"Sin modelo: {sin_modelo:.2f}".replace(".", ","), ha="right", va="center", color="#666666")
+    for i, (_, *versiones) in enumerate(filas):
+        eje.plot(error[versiones[:2]], [i, i], color="#d0d0d0", linewidth=2, zorder=1)           # une "con" y "sin"
+        for (nombre, relleno, borde), v in zip(tipos, versiones):
+            if v:                           # el placebo va un poco más abajo, para que no tape a los otros puntos
+                eje.scatter(error[v], i + (0.22 if relleno == "white" else 0), s=42, color=relleno, edgecolors=borde,
+                            linewidths=1.2, zorder=3, label=nombre if i == len(filas) - 1 else None)
+    eje.set_yticks(range(len(filas)), [f[0] for f in filas])
+    eje.set_ylim(len(filas) - 0.5, -0.7)
+    eje.xaxis.set_major_formatter(lambda v, _: f"{v:.2f}".replace(".", ","))
+    eje.set_xlabel("Error promedio en las cuatro pruebas (más a la izquierda, mejor)")
+    fig.legend(loc="outside upper center", ncols=3, fontsize=7, frameon=False, handletextpad=0.1, columnspacing=1)
+    eje.spines[["top", "right", "left"]].set_visible(False)
+    eje.spines["bottom"].set_color("#b0b0b0")
+    eje.tick_params(length=0)
+    for extension in ["pdf", "png"]:
+        fig.savefig(FIGURAS / f"con_y_sin_itbi_{NIVEL}.{extension}", dpi=400)
+    plt.close(fig)
+

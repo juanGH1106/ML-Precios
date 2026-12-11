@@ -93,7 +93,7 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   cambia en el tiempo) · `08` mapa de calor y descriptivas · `09` scatter con efecto fijo y con FWL ·
   `10` scatter por tipo de transacción y de inmueble · `11` modelos (mejor conjunto, Lasso y
   Ridge) · `12` data mining del ITBI · `13` Random Forest y gradient boosting (`comun_modelos.py`: lo que
-  comparten los modelos) · `14` construcción nueva del IPTU (Lasso, RF y GB con y sin construcción) · `15` error por celda del RF con y sin ITBI (mapas). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
+  comparten los modelos) · `14` construcción nueva del IPTU (Lasso, RF y GB con y sin construcción) · `15` error por celda del RF con y sin ITBI (mapas) · `16` robos y hurtos por separado · `17` logit de elección de celda (el modelo de Ignacio). Documentación: `codes/README.md`, `data/raw/README.md`, `data/processed/README.md`.
 - **Pregunta afinada (Juan, 2026-12-08):** ¿las *variaciones* en las ventas de propiedades formales ayudan a
   predecir las *variaciones* en las denuncias?
 - **Decidido (Azul, 2026-12-05):** todo a 200 m (ampliar radio del precio al final); modelos con
@@ -139,8 +139,11 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
 - **Hallazgos en los datos:** ventas "en lote madre" desde 2019 (obra nueva con SQL del terreno; marcadas, sin
   precio); coordenadas por defecto en el crimen 2011–2014 (delitos de comisarías del interior; se
   excluyen en `05`); posible cambio de geocodificación del crimen en 2015 (pendiente 8).
-- **Presentación** (`Presentacion/nueva/`, 17 páginas): framework, motivación (mapa), descriptivas, scatter por
-  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, data mining, cuatro de resultados, referencias.
+- **Presentación** (`Presentacion/nueva/`, 22 páginas): framework (claims de Ellen y Curci-Masera corregidos tras el mail
+  de Ignacio, 2026-12-11), modelo económico (logit de elección de celda sugerido por Ignacio), cómo armamos las bases
+  (diagrama de fuentes → grilla → panel, y decisiones del panel), motivación (mapa), descriptivas, scatter por
+  tipo de transacción y por tipo de inmueble, pasos para elegir el modelo, candidatas, validación, data mining, tres de
+  resultados, dos del error por celda de Azul (mapa y grupos, `15`; 2026-12-11), la tabla final, referencias.
   El mapa y las descriptivas usan todas las celdas.
 - **RAM justa** en la compu de Azul (a veces ~2,6 GB libres): leer por pedazos, no unir polígonos grandes
   (`union_all`).
@@ -173,6 +176,26 @@ Revisión de literatura de Azul: `context/Revisión de literatura precio de vivi
   años de prueba (correlación ~0) y se parece al del placebo. Empeora en las ~630 celdas más violentas; en el resto mejora
   apenas, casi solo en 2020. En trimestres, igual (`NIVEL_TP=trimestre`; `comun.py` lee esa variable de entorno
   para correr un script en otro nivel sin tocar `NIVEL`). Detalle: punto 13 de `A_DISCUTIR.md`.
+- **Sesión 2026-12-11 (Juan): respuesta de Ignacio (mail del 10/12).**
+  - **Modelo económico:** propone un logit de elección de celda, V_j = α_j + ρ Y_jt + X_jt'β, p_j = exp(V_j)/Σ exp(V_k),
+    delitos esperados = M × p_j (equivale a un Poisson con efecto fijo de celda y de semestre). Va en la filmina 4.
+  - **Ceros:** no pide sacarlos; pide mirar la distribución espacial del error (lo hizo Azul en `15`). Las celdas sin
+    delitos en todo el entrenamiento son ~42% de las filas de prueba pero tienen solo el 0,2% de los delitos.
+  - **Claims:** Ellen et al. es hiperlocal (misma cuadra) y cuasiexperimental; no ve cómo se ata Curci y Masera al modelo
+    predictivo. Corregidos en Framework.
+  - **Chequeo sin script (predicciones de `15`):** con el total de la ciudad dado (solo distribución entre celdas), el ITBI
+    tampoco ayuda (RF 4,62 sin, 4,67 con, 4,66 placebo; sin modelo 4,78). La mejora de 2020 con ITBI era de la ciudad
+    entera. Juan decidió NO sumarlo a la tabla final.
+  - **Autocorrelación (sin script):** los desvíos de la celda en crimen se parecen al semestre anterior (0,48) y a las
+    vecinas (0,38); las ventas casi no (0,27 y 0,09); crimen de hoy con ventas de ayer: 0,002 (de las vecinas: −0,001).
+    El crimen pasado funciona por la persistencia; el ITBI no tiene señal que el crimen pasado le "robe".
+  - **Robos y hurtos por separado (`16`):** mismo resultado, también con Random Forest (punto 14 de `A_DISCUTIR.md`). No
+    está en las filminas.
+  - **Logit de Ignacio (`17`):** es el mejor modelo (4,904 solo con crimen pasado), pero el ITBI no ayuda (4,905; placebo
+    4,914). Juan lo pidió como "probit"; el de Ignacio es un logit (errores de valor extremo). Está en la tabla final y
+    en el gráfico de con y sin (que ahora arma `grafico_con_y_sin` de `comun_modelos.py`). Punto 15 de `A_DISCUTIR.md`.
+  - **Filmina de pasos actualizada:** 4 de preparar (con la validación) y 5 de comparar (data mining, seis modelos, con
+    y sin ITBI y placebo, ¿dónde?, examen final).
 - **Próximo paso:** decidir con Ignacio cómo presentar el resultado negativo; la prueba final en 2022 (una sola vez;
   **preguntarle a Juan antes**) y una diapositiva de recomendación (para decidir dónde patrullar alcanza con el crimen
   pasado). Posible slide: con y sin construcción, junto a la 14.
